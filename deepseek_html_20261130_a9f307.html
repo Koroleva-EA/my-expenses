@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#FDFBF7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Мои расходы</title>
+<link rel="manifest" id="manifestLink">
+<style>
+  :root {
+    --bg: #FDFBF7; --card: #FFFFFF; --card2: #F3EFE7;
+    --text: #2D221B; --muted: #8A7B6D; --accent: #D94A4A;
+    --green: #2E7D32; --yellow: #E68A00; --red: #D32F2F;
+    --border: #E8E1D5;
+    --sat: env(safe-area-inset-top, 0px);
+    --sab: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { 
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+    background: var(--bg); color: var(--text); 
+    padding-top: calc(24px + var(--sat));
+    padding-bottom: calc(80px + var(--sab));
+    padding-left: 16px; padding-right: 16px;
+    min-height: 100vh;
+  }
+  h1 { font-size: 28px; margin-bottom: 4px; font-weight: 700; letter-spacing: -0.5px;}
+  .sub { color: var(--muted); margin-bottom: 20px; font-size: 14px; }
+  
+  .grid { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+  .card { 
+    background: var(--card); border-radius: 16px; padding: 16px; 
+    border: 1px solid var(--border); position: relative; 
+    box-shadow: 0 4px 12px rgba(45, 34, 27, 0.03);
+  }
+  .card .bank { color: var(--accent); font-size: 13px; margin-bottom: 8px; display: flex; justify-content: space-between; font-weight: 600;}
+  .card h3 { font-size: 18px; margin-bottom: 4px; font-weight: 700;}
+  .amount { font-size: 24px; font-weight: 700; margin-bottom: 12px; color: var(--text);}
+  .muted { color: var(--muted); font-size: 13px; }
+  
+  .card-actions { display: flex; gap: 8px; margin-top: 16px; }
+  .card-actions button { font-size: 14px; padding: 12px; flex: 1; border-radius: 10px; font-weight: 600;}
+  
+  input, button, select { 
+    font: inherit; padding: 12px 16px; border-radius: 12px; 
+    border: 1px solid var(--border); background: var(--card2); color: var(--text); 
+    font-size: 16px; 
+  }
+  button { cursor: pointer; }
+  button.primary { background: var(--accent); color: #FFF; font-weight: 700; border: none; box-shadow: 0 2px 8px rgba(217, 74, 74, 0.2);}
+  button.success { background: var(--green); color: #FFF; font-weight: 700; border: none; }
+  button.danger { background: var(--red); color: #FFF; border: none; }
+  button.ghost { background: transparent; border: 1px solid var(--border); color: var(--text);}
+  button:active { opacity: 0.8; transform: scale(0.98); }
+  
+  .modal-bg { position: fixed; inset: 0; background: rgba(45, 34, 27, 0.4); display: none; align-items: flex-end; justify-content: center; z-index: 1000; padding: 0; backdrop-filter: blur(2px);}
+  .modal-bg.open { display: flex; }
+  .modal { 
+    background: var(--card); border-radius: 24px 24px 0 0; padding: 24px; 
+    width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; 
+    padding-bottom: calc(24px + var(--sab));
+    animation: slideUp 0.3s ease-out;
+    box-shadow: 0 -4px 24px rgba(0,0,0,0.1);
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  
+  .modal h3 { margin-bottom: 20px; font-size: 20px; }
+  .form-row { margin-bottom: 16px; }
+  .form-row label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px; font-weight: 500;}
+  .form-row input, .form-row select { width: 100%; background: var(--card); }
+  .form-row.checkbox { display: flex; align-items: center; gap: 12px; margin-top: 20px; }
+  .form-row.checkbox input { width: 24px; height: 24px; accent-color: var(--accent); }
+  .form-row.checkbox label { margin: 0; cursor: pointer; font-size: 15px; color: var(--text);}
+  .modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; }
+  .modal-actions button { flex: 1; }
+  
+  .badge { display: inline-block; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: var(--card2); color: var(--muted); font-weight: 600;}
+  .badge.green { background: #E8F5E9; color: var(--green); }
+  .badge.yellow { background: #FFF3E0; color: var(--yellow); }
+  .badge.red { background: #FFEBEE; color: var(--red); }
+
+  .notice { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border-radius: 16px; margin-bottom: 20px; font-size: 15px; border: 1px solid var(--border); background: var(--card); line-height: 1.4; box-shadow: 0 2px 8px rgba(45,34,27,0.02);}
+  .notice.urgent { border-color: #FFCDD2; background: #FFF5F5; }
+  .notice.soon { border-color: #FFE0B2; background: #FFF8E1; }
+  .notice .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--red); flex-shrink: 0; margin-top: 4px;}
+  
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(253, 251, 247, 0.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-around;
+    padding-bottom: var(--sab); z-index: 100;
+  }
+  .nav-item {
+    padding: 12px 0; flex: 1; text-align: center; font-size: 12px; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: 600;
+    cursor: pointer; transition: color 0.2s;
+  }
+  .nav-item.active { color: var(--accent); }
+  .nav-item svg { width: 24px; height: 24px; fill: currentColor; }
+  
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeIn 0.2s; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /* Стили для списка категорий в настройках */
+  .category-list { list-style: none; margin-bottom: 16px; }
+  .category-item { 
+    display: flex; justify-content: space-between; align-items: center; 
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+    font-size: 16px;
+  }
+  .category-item:last-child { border-bottom: none; }
+  .cat-actions { display: flex; gap: 8px; }
+  .cat-actions button { padding: 6px 12px; font-size: 13px; border-radius: 8px; background: var(--card2); border: 1px solid var(--border); color: var(--text);}
+</style>
+</head>
+<body>
+
+<div id="tab-active" class="tab-content active">
+  <h1>Мои расходы</h1>
+  <div class="sub">Обязательные траты 💸</div>
+  
+  <div id="notice"></div>
+  <div class="grid" id="cards-active"></div>
+  
+  <button class="primary" style="width: 100%; padding: 16px; font-size: 18px; border-radius: 16px; margin-top: 8px;" onclick="openExpenseModal()">+ Добавить расход</button>
+</div>
+
+<div id="tab-paid" class="tab-content">
+  <h1>Оплачено</h1>
+  <div class="sub">История ваших платежей ✅</div>
+  <div class="grid" id="cards-paid"></div>
+</div>
+
+<div id="tab-settings" class="tab-content">
+  <h1>Настройки</h1>
+  <div class="sub">Синхронизация и данные</div>
+  
+  <!-- Категории -->
+  <div class="card" style="margin-bottom: 16px;">
+    <h3 style="margin-bottom: 12px;">Категории расходов</h3>
+    <ul id="categoryList" class="category-list"></ul>
+    <button class="ghost" onclick="openCategoryModal()" style="width: 100%; border-color: var(--accent); color: var(--accent); font-weight: 600;">+ Добавить категорию</button>
+  </div>
+
+  <!-- Синхронизация -->
+  <div class="card" style="margin-bottom: 16px;">
+    <h3 style="margin-bottom: 12px;">Облачная синхронизация</h3>
+    <p class="muted" style="margin-bottom: 16px; font-size: 14px;">Синхронизируйте данные между iPhone, компьютером и другими устройствами.</p>
+    <div id="syncStatus" class="muted" style="font-size: 14px; margin-bottom: 16px; font-weight: 600;"></div>
+    <button class="ghost" onclick="openSyncModal()" style="width: 100%; border-color: var(--accent); color: var(--accent); font-weight: 600;">Настроить синхронизацию</button>
+  </div>
+  
+  <!-- Резервные копии -->
+  <div class="card">
+    <h3 style="margin-bottom: 12px;">Резервные копии</h3>
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <button class="ghost" onclick="exportData()">Скачать файл (Экспорт)</button>
+      <label class="ghost" style="cursor:pointer; padding:12px 16px; border-radius:12px; border:1px solid var(--border); text-align: center; font-size: 16px; font-weight: 600;">
+        Загрузить файл (Импорт) <input type="file" accept=".json" onchange="importData(event)" style="display:none">
+      </label>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <div class="nav-item active" onclick="switchTab('active')">
+    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+    Активные
+  </div>
+  <div class="nav-item" onclick="switchTab('paid')">
+    <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+    Оплачено
+  </div>
+  <div class="nav-item" onclick="switchTab('settings')">
+    <svg viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
+    Настройки
+  </div>
+</div>
+
+<!-- Модалка расхода -->
+<div class="modal-bg" id="expenseModal">
+  <div class="modal">
+    <h3 id="expenseModalTitle">Добавить расход</h3>
+    <input type="hidden" id="expenseId">
+    <div class="form-row"><label>Название</label><input id="expenseName" placeholder="Например: Квартплата"></div>
+    <div class="form-row"><label>Сумма, ₽</label><input type="number" id="expenseAmount" min="0" step="10" inputmode="decimal"></div>
+    <div class="form-row"><label>Срок оплаты (дата)</label><input type="date" id="expenseDate"></div>
+    <div class="form-row"><label>Категория</label>
+      <select id="expenseCategory"></select>
+    </div>
+    <div class="form-row checkbox">
+      <input type="checkbox" id="expenseRecurring">
+      <label for="expenseRecurring">Ежемесячный платёж (продлевать при оплате)</label>
+    </div>
+    <div class="modal-actions">
+      <button class="ghost" onclick="closeModal('expenseModal')">Отмена</button>
+      <button class="primary" onclick="saveExpense()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка синхронизации -->
+<div class="modal-bg" id="syncModal">
+  <div class="modal">
+    <h3>Настройка синхронизации</h3>
+    <p class="muted" style="margin-bottom:16px; font-size: 14px;">Введи адрес твоего Worker (Base URL) и Bin ID.</p>
+    <div class="form-row"><label>Base URL</label><input type="text" id="syncUrl" placeholder="https://..." autocapitalize="none" autocorrect="off"></div>
+    <div class="form-row"><label>Bin ID</label><input type="text" id="syncBinId" placeholder="ID контейнера" autocapitalize="none" autocorrect="off"></div>
+    <div class="modal-actions">
+      <button class="ghost" onclick="closeModal('syncModal')">Отмена</button>
+      <button class="primary" onclick="saveSyncSettings()">Подключить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка категорий -->
+<div class="modal-bg" id="categoryModal">
+  <div class="modal">
+    <h3 id="categoryModalTitle">Добавить категорию</h3>
+    <input type="hidden" id="oldCategoryName">
+    <div class="form-row"><label>Название категории</label><input id="categoryName" placeholder="Например: Питомцы"></div>
+    <div class="modal-actions">
+      <button class="ghost" onclick="closeModal('categoryModal')">Отмена</button>
+      <button class="primary" onclick="saveCategory()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+const STORAGE_KEY = 'expenses-tracker-v1';
+const SYNC_KEY = 'expenses-sync-settings';
+
+// Базовые категории по умолчанию
+const DEFAULT_CATEGORIES = ["ЖКХ", "Связь и интернет", "Транспорт", "Страхование", "Кредиты", "Разное"];
+
+function defaultData() {
+  return {
+    categories: [...DEFAULT_CATEGORIES],
+    expenses: [
+      { id: 'e1', name: 'Квартплата', amount: 5400, date: '2026-06-10', category: 'ЖКХ', recurring: true, paid: false },
+      { id: 'e2', name: 'Интернет', amount: 800, date: '2026-06-15', category: 'Связь и интернет', recurring: true, paid: false }
+    ]
+  };
+}
+
+function load() {
+  try { 
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) return defaultData();
+    const parsed = JSON.parse(saved);
+    // Миграция для старых версий (если категорий нет)
+    if (!parsed.categories) parsed.categories = [...DEFAULT_CATEGORIES];
+    if (!parsed || !Array.isArray(parsed.expenses)) return defaultData();
+    return parsed;
+  } catch { return defaultData(); }
+}
+
+function save(triggerSync = true) { 
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } 
+  catch(e) { console.error('Ошибка сохранения', e); }
+  if (triggerSync) syncToCloud();
+}
+
+let state = load();
+
+const fmt = n => new Intl.NumberFormat('ru-RU').format(Math.round(n)) + ' ₽';
+const uid = () => 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const todayISO = () => new Date().toISOString().slice(0,10);
+const escapeHtml = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const formatDate = iso => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
+};
+
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  
+  document.getElementById('tab-' + tabId).classList.add('active');
+  event.currentTarget.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ---------- Управление категориями ----------
+function renderCategories() {
+  const list = document.getElementById('categoryList');
+  list.innerHTML = '';
+  
+  if (state.categories.length === 0) {
+    list.innerHTML = '<li class="muted" style="padding: 12px 0;">Нет категорий</li>';
+  }
+
+  state.categories.forEach(cat => {
+    list.insertAdjacentHTML('beforeend', `
+      <li class="category-item">
+        <span>${escapeHtml(cat)}</span>
+        <div class="cat-actions">
+          <button onclick="openCategoryModal('${escapeHtml(cat)}')">Изм.</button>
+          <button onclick="deleteCategory('${escapeHtml(cat)}')" style="color: var(--red);">Удалить</button>
+        </div>
+      </li>
+    `);
+  });
+
+  // Обновляем выпадающий список в модалке расхода
+  const select = document.getElementById('expenseCategory');
+  const currentVal = select.value;
+  select.innerHTML = state.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  if (state.categories.includes(currentVal)) select.value = currentVal;
+}
+
+function openCategoryModal(name = null) {
+  document.getElementById('categoryModalTitle').textContent = name ? 'Изменить категорию' : 'Добавить категорию';
+  document.getElementById('oldCategoryName').value = name || '';
+  document.getElementById('categoryName').value = name || '';
+  document.getElementById('categoryModal').classList.add('open');
+}
+
+function saveCategory() {
+  const oldName = document.getElementById('oldCategoryName').value;
+  const newName = document.getElementById('categoryName').value.trim();
+  
+  if (!newName) { alert('Введите название'); return; }
+  
+  if (oldName) {
+    // Редактирование
+    const idx = state.categories.indexOf(oldName);
+    if (idx !== -1) {
+      if (oldName !== newName && state.categories.includes(newName)) {
+        alert('Такая категория уже существует'); return;
+      }
+      state.categories[idx] = newName;
+      // Обновляем категорию у расходов
+      state.expenses.forEach(e => {
+        if (e.category === oldName) e.category = newName;
+      });
+    }
+  } else {
+    // Добавление
+    if (state.categories.includes(newName)) { alert('Такая категория уже существует'); return; }
+    state.categories.push(newName);
+  }
+  
+  save(); closeModal('categoryModal'); renderAll();
+}
+
+function deleteCategory(name) {
+  if (state.categories.length <= 1) { alert('Должна остаться хотя бы одна категория'); return; }
+  
+  const used = state.expenses.some(e => e.category === name);
+  if (used) {
+    if (!confirm(`К категории "${name}" привязаны расходы. При удалении они перейдут в "Разное". Продолжить?`)) return;
+    // Переназначаем расходы
+    state.expenses.forEach(e => {
+      if (e.category === name) e.category = 'Разное';
+    });
+    // Если "Разное" нет в списке, добавляем
+    if (!state.categories.includes('Разное')) state.categories.push('Разное');
+  } else {
+    if (!confirm(`Удалить категорию "${name}"?`)) return;
+  }
+
+  state.categories = state.categories.filter(c => c !== name);
+  save(); renderAll();
+}
+
+// ---------- Синхронизация ----------
+function getSyncSettings() {
+  try { return JSON.parse(localStorage.getItem(SYNC_KEY)); } catch { return null; }
+}
+
+function updateSyncStatus(text, color = 'var(--muted)') {
+  const el = document.getElementById('syncStatus');
+  if (el) { el.textContent = text; el.style.color = color; }
+}
+
+function openSyncModal() {
+  const s = getSyncSettings();
+  if (s) {
+    document.getElementById('syncUrl').value = s.url;
+    document.getElementById('syncBinId').value = s.binId;
+  }
+  document.getElementById('syncModal').classList.add('open');
+}
+
+function saveSyncSettings() {
+  const url = document.getElementById('syncUrl').value.trim().replace(/\/$/, '');
+  const binId = document.getElementById('syncBinId').value.trim();
+  if (!url || !binId) { alert('Заполни оба поля'); return; }
+  localStorage.setItem(SYNC_KEY, JSON.stringify({ url, binId }));
+  closeModal('syncModal');
+  loadFromCloud();
+}
+
+async function syncToCloud() {
+  const s = getSyncSettings();
+  if (!s) return;
+  
+  updateSyncStatus('Сохранение...', 'var(--accent)');
+  try {
+    const res = await fetch(`${s.url}/bins/${s.binId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(state)
+    });
+    if (!res.ok) throw new Error('Ошибка записи');
+    updateSyncStatus('Сохранено в облако', 'var(--green)');
+  } catch (e) {
+    updateSyncStatus('Ошибка синхронизации', 'var(--red)');
+    console.error(e);
+  }
+}
+
+async function loadFromCloud() {
+  const s = getSyncSettings();
+  if (!s) return;
+
+  updateSyncStatus('Загрузка...', 'var(--accent)');
+  try {
+    const res = await fetch(`${s.url}/bins/${s.binId}`, {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json' }
+    });
+    if (!res.ok) throw new Error('Ошибка чтения');
+    const data = await res.json();
+    
+    if (data && Array.isArray(data.expenses)) {
+      state = data;
+      if (!state.categories) state.categories = [...DEFAULT_CATEGORIES]; // Миграция
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+      updateSyncStatus('Данные обновлены', 'var(--green)');
+    } else {
+      syncToCloud();
+    }
+  } catch (e) {
+    updateSyncStatus('Ошибка загрузки', 'var(--red)');
+    console.error(e);
+  }
+}
+
+// ---------- Рендер ----------
+function renderNotice() {
+  const box = document.getElementById('notice');
+  const today = new Date(); today.setHours(0,0,0,0);
+  
+  const overdue = state.expenses.filter(e => !e.paid && new Date(e.date) < today);
+  const soon = state.expenses.filter(e => {
+    if (e.paid) return false;
+    const diff = (new Date(e.date) - today) / 86400000;
+    return diff >= 0 && diff <= 3;
+  });
+
+  if (overdue.length > 0) {
+    box.innerHTML = `<div class="notice urgent"><span class="dot"></span><span>Просрочено: <strong>${overdue.length}</strong> на сумму ${fmt(overdue.reduce((s,e)=>s+e.amount,0))}</span></div>`;
+  } else if (soon.length > 0) {
+    box.innerHTML = `<div class="notice soon"><span class="dot" style="background:var(--yellow)"></span><span>Скоро оплата: <strong>${soon.length}</strong> (в ближайшие 3 дня)</span></div>`;
+  } else {
+    box.innerHTML = '';
+  }
+}
+
+function renderCards() {
+  const boxActive = document.getElementById('cards-active');
+  const boxPaid = document.getElementById('cards-paid');
+  boxActive.innerHTML = '';
+  boxPaid.innerHTML = '';
+
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  const active = state.expenses.filter(e => !e.paid).sort((a, b) => new Date(a.date) - new Date(b.date));
+  const paid = state.expenses.filter(e => e.paid).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  if (active.length === 0) {
+    boxActive.innerHTML = '<p class="muted" style="text-align: center; padding: 32px;">Все оплачено! Отдыхаем 🎉</p>';
+  }
+
+  active.forEach(e => {
+    const isOverdue = new Date(e.date) < today;
+    const isSoon = !isOverdue && (new Date(e.date) - today) / 86400000 <= 3;
+    
+    let statusBadge = '';
+    if (isOverdue) statusBadge = '<span class="badge red">Просрочено</span>';
+    else if (isSoon) statusBadge = '<span class="badge yellow">Скоро</span>';
+    else statusBadge = '<span class="badge">Ожидает</span>';
+
+    boxActive.insertAdjacentHTML('beforeend', `
+      <div class="card">
+        <div class="bank">
+          <span>${escapeHtml(e.category)}</span>
+          <span>${e.recurring ? 'Ежемесячно' : 'Разово'}</span>
+        </div>
+        <h3>${escapeHtml(e.name)}</h3>
+        <div class="amount">${fmt(e.amount)}</div>
+        <div class="muted" style="margin-bottom: 12px;">Срок: ${formatDate(e.date)}</div>
+        ${statusBadge}
+        <div class="card-actions">
+          <button class="success" onclick="markPaid('${e.id}')">Оплачено</button>
+          <button class="ghost" onclick="openExpenseModal('${e.id}')">Изм.</button>
+        </div>
+      </div>`);
+  });
+
+  if (paid.length === 0) {
+    boxPaid.innerHTML = '<p class="muted" style="text-align: center; padding: 32px;">Нет оплаченных расходов.</p>';
+  }
+
+  paid.forEach(e => {
+    boxPaid.insertAdjacentHTML('beforeend', `
+      <div class="card" style="opacity: 0.7; background: #FAFAFA;">
+        <div class="bank">
+          <span>${escapeHtml(e.category)}</span>
+          <span>${e.recurring ? 'Ежемесячно' : 'Разово'}</span>
+        </div>
+        <h3>${escapeHtml(e.name)}</h3>
+        <div class="amount" style="text-decoration: line-through; color: var(--muted);">${fmt(e.amount)}</div>
+        <div class="muted" style="margin-bottom: 12px;">Был срок: ${formatDate(e.date)}</div>
+        <span class="badge green">Оплачено</span>
+        <div class="card-actions">
+          <button class="ghost" onclick="markUnpaid('${e.id}')">Вернуть</button>
+          <button class="ghost danger" onclick="deleteExpense('${e.id}')">Удалить</button>
+        </div>
+      </div>`);
+  });
+}
+
+// ---------- Действия с расходами ----------
+function markPaid(id) {
+  const e = state.expenses.find(x => x.id === id);
+  if (!e) return;
+  
+  if (e.recurring) {
+    const nextDate = new Date(e.date);
+    nextDate.setMonth(nextDate.getMonth() + 1);
+    if (nextDate.getDate() !== new Date(e.date).getDate()) nextDate.setDate(0);
+    
+    state.expenses.push({
+      ...e,
+      id: uid(),
+      date: nextDate.toISOString().slice(0,10),
+      paid: false
+    });
+    
+    e.paid = true;
+    alert(`Расход "${e.name}" оплачен. Следующий платеж добавлен на ${formatDate(nextDate.toISOString().slice(0,10))}`);
+  } else {
+    e.paid = true;
+    alert(`Расход "${e.name}" оплачен.`);
+  }
+  
+  save();
+  renderAll();
+}
+
+function markUnpaid(id) {
+  const e = state.expenses.find(x => x.id === id);
+  if (!e) return;
+  e.paid = false;
+  save();
+  renderAll();
+}
+
+function openExpenseModal(id) {
+  const modal = document.getElementById('expenseModal');
+  document.getElementById('expenseModalTitle').textContent = id ? 'Изменить расход' : 'Добавить расход';
+  document.getElementById('expenseId').value = id || '';
+  
+  // Заполняем селект категориями
+  const select = document.getElementById('expenseCategory');
+  select.innerHTML = state.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+  if (id) {
+    const e = state.expenses.find(x => x.id === id);
+    document.getElementById('expenseName').value = e.name;
+    document.getElementById('expenseAmount').value = e.amount;
+    document.getElementById('expenseDate').value = e.date;
+    // Если категория была удалена, ставим "Разное" или первую доступную
+    select.value = state.categories.includes(e.category) ? e.category : (state.categories[0] || '');
+    document.getElementById('expenseRecurring').checked = e.recurring;
+  } else {
+    document.getElementById('expenseName').value = '';
+    document.getElementById('expenseAmount').value = '';
+    document.getElementById('expenseDate').value = todayISO();
+    select.value = state.categories[0] || '';
+    document.getElementById('expenseRecurring').checked = false;
+  }
+  modal.classList.add('open');
+}
+
+function saveExpense() {
+  const id = document.getElementById('expenseId').value;
+  const name = document.getElementById('expenseName').value.trim();
+  const amount = Number(document.getElementById('expenseAmount').value);
+  const date = document.getElementById('expenseDate').value;
+  const category = document.getElementById('expenseCategory').value;
+  const recurring = document.getElementById('expenseRecurring').checked;
+
+  if (!name || !(amount > 0) || !date) { alert('Заполни все поля'); return; }
+
+  if (id) {
+    const e = state.expenses.find(x => x.id === id);
+    Object.assign(e, { name, amount, date, category, recurring });
+  } else {
+    state.expenses.push({ id: uid(), name, amount, date, category, recurring, paid: false });
+  }
+  save(); closeModal('expenseModal'); renderAll();
+}
+
+function deleteExpense(id) {
+  if (!confirm('Удалить этот расход?')) return;
+  state.expenses = state.expenses.filter(e => e.id !== id);
+  save(); renderAll();
+}
+
+// ---------- Импорт/экспорт ----------
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `expenses-${todayISO()}.json`;
+  a.click();
+}
+
+function importData(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const d = JSON.parse(ev.target.result);
+      if (!d.expenses || !Array.isArray(d.expenses)) throw new Error('bad format');
+      state = d; 
+      if (!state.categories) state.categories = [...DEFAULT_CATEGORIES]; // Миграция
+      save(); renderAll();
+    } catch { alert('Не удалось прочитать файл'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// ---------- Общее ----------
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function renderAll() { 
+  try {
+    renderNotice();
+    renderCards();
+    renderCategories(); // Обновляем список категорий
+  } catch (e) {
+    console.error('Ошибка рендеринга:', e);
+  }
+}
+
+function setupPWA() {
+  try {
+    const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><rect width="192" height="192" rx="32" fill="#FDFBF7"/><path d="M144 72h-16V56c0-13.3-10.7-24-24-24H56c-13.3 0-24 10.7-24 24v80c0 13.3 10.7 24 24 24h88c13.3 0 24-10.7 24-24v-40c0-13.3-10.7-24-24-24zm-88-16h48v16H56V56zm88 80H56V88h88v48z" fill="#D94A4A"/><circle cx="128" cy="112" r="8" fill="#FDFBF7"/></svg>`;
+    const icon = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+    
+    const manifest = {
+      name: 'Мои расходы',
+      short_name: 'Расходы',
+      start_url: '.',
+      display: 'standalone',
+      background_color: '#FDFBF7',
+      theme_color: '#FDFBF7',
+      icons: [{ src: icon, sizes: '192x192', type: 'image/svg+xml' }]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    document.getElementById('manifestLink').href = URL.createObjectURL(manifestBlob);
+
+    const swCode = `
+      const CACHE = 'expenses-v1';
+      self.addEventListener('install', e => self.skipWaiting());
+      self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+      self.addEventListener('fetch', e => {
+        e.respondWith(
+          caches.match(e.request).then(r => r || fetch(e.request).then(resp => {
+            const copy = resp.clone();
+            caches.open(CACHE).then(c => c.put(e.request, copy)).catch(()=>{});
+            return resp;
+          }).catch(() => caches.match('/')))
+        );
+      });
+    `;
+    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    }
+  } catch(e) {
+    console.warn('PWA не инициализировался:', e);
+  }
+}
+
+document.querySelectorAll('.modal-bg').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+setupPWA();
+updateSyncStatus('');
+renderAll();
+
+if (getSyncSettings()) {
+  loadFromCloud();
+}
+</script>
+</body>
+</html>
