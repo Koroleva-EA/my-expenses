@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#FDFBF7">
+<meta name="theme-color" content="#FDFBF7" id="themeColorMeta">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Мои расходы</title>
@@ -14,9 +14,30 @@
     --text: #2D221B; --muted: #8A7B6D;
     --accent: #C65D5D; --green: #5B8C5A; --yellow: #D49A4A; --red: #C65D5D;
     --border: #E8E1D5;
+    --paid-card-bg: #FAFAFA;
+    --nav-bg: rgba(253, 251, 247, 0.95);
+    --shadow-card: rgba(45, 34, 27, 0.03);
+    --shadow-modal: rgba(0,0,0,0.1);
+    --overlay: rgba(45, 34, 27, 0.4);
+    --hatch-bg: rgba(198, 93, 93, 0.10);
+    --hatch-line: var(--accent);
     --sat: env(safe-area-inset-top, 0px);
     --sab: env(safe-area-inset-bottom, 0px);
   }
+  html[data-theme="dark"] {
+    --bg: #1C1613; --card: #27201C; --card2: #322A25;
+    --text: #EDE4D8; --muted: #A89886;
+    --accent: #D97A7A; --green: #7BAF7A; --yellow: #E0B05F; --red: #D97A7A;
+    --border: #3A2F29;
+    --paid-card-bg: #221C18;
+    --nav-bg: rgba(28, 22, 19, 0.95);
+    --shadow-card: rgba(0,0,0,0.35);
+    --shadow-modal: rgba(0,0,0,0.5);
+    --overlay: rgba(0,0,0,0.6);
+    --hatch-bg: rgba(217, 122, 122, 0.12);
+    --hatch-line: var(--accent);
+  }
+
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -25,11 +46,11 @@
     padding-bottom: calc(80px + var(--sab));
     padding-left: 16px; padding-right: 16px;
     min-height: 100vh;
+    transition: background-color 0.2s, color 0.2s;
   }
   h1 { font-size: 28px; margin-bottom: 4px; font-weight: 700; letter-spacing: -0.5px;}
   .sub { color: var(--muted); margin-bottom: 20px; font-size: 14px; }
 
-  /* Шапка главной: заголовок + фильтры */
   .head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
   .head-row h1 { margin-bottom: 0; }
   .filter-select {
@@ -46,11 +67,30 @@
   .filters-row { display: flex; gap: 6px; width: 100%; }
   .filters-row .filter-select { flex: 1; min-width: 0; padding: 8px 8px; font-size: 12px; }
 
-  /* Переключатель месяцев */
+  /* Поиск */
+  .search-row {
+    display: flex; gap: 8px; margin-bottom: 12px;
+  }
+  .search-row input { flex: 1; }
+
+  /* Шаблоны */
+  .templates {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .templates::-webkit-scrollbar { display: none; }
+  .template-chip {
+    flex-shrink: 0; padding: 8px 14px; border-radius: 999px;
+    background: var(--card); border: 1px dashed var(--border);
+    color: var(--text); font-size: 13px; font-weight: 600;
+    white-space: nowrap;
+  }
+  .template-chip:active { background: var(--card2); }
+
   .month-bar {
     display: flex; align-items: center; justify-content: space-between;
     background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-    padding: 8px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(45,34,27,0.03);
+    padding: 8px; margin-bottom: 12px; box-shadow: 0 2px 8px var(--shadow-card);
   }
   .month-bar .nav-month {
     background: var(--card2); border: 1px solid var(--border); border-radius: 10px;
@@ -65,18 +105,44 @@
   }
   .month-bar .label .m-today[hidden] { display: none; }
 
-  /* Итоги */
-  .totals { display: flex; gap: 8px; margin-bottom: 16px; }
+  .totals { display: flex; gap: 8px; margin-bottom: 12px; }
   .totals .t {
     flex: 1; background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-    padding: 12px; box-shadow: 0 2px 8px rgba(45,34,27,0.03);
+    padding: 12px; box-shadow: 0 2px 8px var(--shadow-card);
   }
   .totals .t .lbl { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
   .totals .t .val { font-size: 18px; font-weight: 700; }
+  .totals .t.income-t .val { color: var(--green); }
   .totals .t.active-t .val { color: var(--accent); }
-  .totals .t.paid-t .val { color: var(--green); }
+  .totals .t.balance-t .val { color: var(--text); }
+  .totals .t.balance-t.neg .val { color: var(--red); }
 
-  /* Группы */
+  /* Бюджет */
+  .budget-box {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px; margin-bottom: 12px; box-shadow: 0 2px 8px var(--shadow-card);
+  }
+  .budget-box .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .budget-box .head .lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .budget-box .head .val { font-size: 14px; font-weight: 700; }
+  .budget-box .head .val.over { color: var(--red); }
+  .budget-box .bar { height: 8px; background: var(--card2); border-radius: 4px; overflow: hidden; }
+  .budget-box .bar > span { display: block; height: 100%; background: var(--green); border-radius: 4px; transition: width 0.3s; }
+  .budget-box .bar > span.warn { background: var(--yellow); }
+  .budget-box .bar > span.over { background: var(--red); }
+
+  .group-toggle {
+    display: flex; gap: 6px; margin-bottom: 12px;
+  }
+  .group-toggle button {
+    flex: 1; padding: 8px 0; font-size: 13px; font-weight: 600;
+    background: var(--card2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 10px;
+  }
+  .group-toggle button.active {
+    background: rgba(198, 93, 93, 0.15); color: var(--accent); border-color: rgba(198, 93, 93, 0.4);
+  }
+
   .group-title {
     font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase;
     letter-spacing: 0.5px; margin: 20px 0 8px;
@@ -87,12 +153,25 @@
   .card {
     background: var(--card); border-radius: 16px; padding: 16px;
     border: 1px solid var(--border); position: relative;
-    box-shadow: 0 4px 12px rgba(45, 34, 27, 0.03);
+    box-shadow: 0 4px 12px var(--shadow-card);
   }
   .card .bank { color: var(--accent); font-size: 13px; margin-bottom: 8px; display: flex; justify-content: space-between; font-weight: 600;}
   .card h3 { font-size: 18px; margin-bottom: 4px; font-weight: 700;}
   .amount { font-size: 24px; font-weight: 700; margin-bottom: 12px; color: var(--text);}
   .muted { color: var(--muted); font-size: 13px; }
+
+  /* Свайп-обёртка */
+  .swipe-wrap {
+    position: relative; overflow: hidden; border-radius: 16px;
+    touch-action: pan-y;
+  }
+  .swipe-wrap .swipe-hint {
+    position: absolute; top: 0; bottom: 0; display: flex; align-items: center;
+    padding: 0 20px; font-weight: 700; font-size: 14px; color: #FFF;
+  }
+  .swipe-wrap .swipe-hint.left { left: 0; background: var(--green); }
+  .swipe-wrap .swipe-hint.right { right: 0; background: var(--red); }
+  .swipe-wrap .card { position: relative; z-index: 2; transition: transform 0.2s; margin: 0; }
 
   .card-actions { display: flex; gap: 8px; margin-top: 16px; }
   .card-actions button { font-size: 14px; padding: 12px; flex: 1; border-radius: 10px; font-weight: 600;}
@@ -105,20 +184,76 @@
   }
   button { cursor: pointer; }
 
-  button.primary { background: var(--accent); color: #FFF; font-weight: 700; border: none; box-shadow: 0 2px 8px rgba(198, 93, 93, 0.15);}
+  button.primary { background: var(--accent); color: #FFF; font-weight: 700; border: none; box-shadow: 0 2px 8px rgba(198, 93, 93, 0.25);}
+  html[data-theme="dark"] button.primary { color: #1C1613; }
   button.success { background: rgba(91, 140, 90, 0.3); color: var(--green); font-weight: 700; border: 1px solid rgba(91, 140, 90, 0.5); }
   button.danger { background: rgba(198, 93, 93, 0.3); color: var(--red); border: 1px solid rgba(198, 93, 93, 0.5); }
   button.ghost { background: transparent; border: 1px solid var(--border); color: var(--text);}
   button:active { opacity: 0.8; transform: scale(0.98); }
 
-  .modal-bg { position: fixed; inset: 0; background: rgba(45, 34, 27, 0.4); display: none; align-items: flex-end; justify-content: center; z-index: 1000; padding: 0; backdrop-filter: blur(2px);}
+  /* FAB */
+  .fab {
+    position: fixed; right: 16px; bottom: calc(80px + var(--sab));
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--accent); color: #FFF; border: none;
+    font-size: 28px; font-weight: 700; line-height: 1;
+    box-shadow: 0 4px 16px rgba(198, 93, 93, 0.4);
+    z-index: 150; display: flex; align-items: center; justify-content: center;
+    transition: transform 0.15s;
+  }
+  html[data-theme="dark"] .fab { color: #1C1613; }
+  .fab:active { transform: scale(0.92); }
+
+  /* Тосты */
+  .toast-container {
+    position: fixed; left: 16px; right: 16px; bottom: calc(80px + var(--sab) + 8px);
+    z-index: 500; display: flex; flex-direction: column-reverse; gap: 8px;
+    pointer-events: none;
+  }
+  .toast {
+    pointer-events: auto;
+    background: var(--text); color: var(--bg);
+    padding: 12px 16px; border-radius: 12px;
+    font-size: 14px; font-weight: 600;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+    animation: toastIn 0.25s ease-out;
+  }
+  .toast .toast-action {
+    background: transparent; border: 1px solid currentColor; color: inherit;
+    padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  @keyframes toastIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes toastOut { from { transform: translateY(0); opacity: 1; } to { transform: translateY(20px); opacity: 0; } }
+  .toast.closing { animation: toastOut 0.2s ease-in forwards; }
+
+  /* Confirm-модалка */
+  .confirm-bg {
+    position: fixed; inset: 0; background: var(--overlay); backdrop-filter: blur(2px);
+    z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .confirm-bg.open { display: flex; }
+  .confirm {
+    background: var(--card); border-radius: 20px; padding: 24px;
+    max-width: 360px; width: 100%;
+    box-shadow: 0 8px 32px var(--shadow-modal);
+    animation: confirmIn 0.2s ease-out;
+  }
+  @keyframes confirmIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .confirm h3 { margin-bottom: 12px; font-size: 18px; }
+  .confirm p { color: var(--muted); font-size: 14px; margin-bottom: 20px; line-height: 1.4; }
+  .confirm .actions { display: flex; gap: 10px; }
+  .confirm .actions button { flex: 1; }
+
+  .modal-bg { position: fixed; inset: 0; background: var(--overlay); display: none; align-items: flex-end; justify-content: center; z-index: 1000; padding: 0; backdrop-filter: blur(2px);}
   .modal-bg.open { display: flex; }
   .modal {
     background: var(--card); border-radius: 24px 24px 0 0; padding: 24px;
     width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto;
     padding-bottom: calc(24px + var(--sab));
     animation: slideUp 0.3s ease-out;
-    box-shadow: 0 -4px 24px rgba(0,0,0,0.1);
+    box-shadow: 0 -4px 24px var(--shadow-modal);
     overflow-x: hidden;
   }
   @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
@@ -131,11 +266,8 @@
     background: var(--card);
   }
   .form-row input[type="date"] {
-    -webkit-appearance: none;
-    appearance: none;
-    padding: 12px;
-    text-align: left;
-    line-height: 1.2;
+    -webkit-appearance: none; appearance: none;
+    padding: 12px; text-align: left; line-height: 1.2;
   }
   .form-row.checkbox { display: flex; align-items: center; gap: 12px; margin-top: 20px; }
   .form-row.checkbox input { width: 24px; height: 24px; accent-color: var(--accent); }
@@ -143,34 +275,45 @@
   .modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; }
   .modal-actions button { flex: 1; }
 
+  .type-toggle { display: flex; gap: 6px; margin-bottom: 16px; }
+  .type-toggle button {
+    flex: 1; padding: 10px 0; font-size: 14px; font-weight: 700;
+    background: var(--card2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 10px;
+  }
+  .type-toggle button.active.expense { background: rgba(198,93,93,0.15); color: var(--accent); border-color: rgba(198,93,93,0.4); }
+  .type-toggle button.active.income { background: rgba(91,140,90,0.15); color: var(--green); border-color: rgba(91,140,90,0.4); }
+
   .badge { display: inline-block; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: var(--card2); color: var(--muted); font-weight: 600;}
   .badge.green { background: rgba(91, 140, 90, 0.3); color: var(--green); }
   .badge.yellow { background: rgba(212, 154, 74, 0.3); color: var(--yellow); }
   .badge.red { background: rgba(198, 93, 93, 0.3); color: var(--red); }
+  .badge.income { background: rgba(91,140,90,0.3); color: var(--green); }
 
-  .notice { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border-radius: 16px; margin-bottom: 20px; font-size: 15px; border: 1px solid var(--border); background: var(--card); line-height: 1.4; box-shadow: 0 2px 8px rgba(45,34,27,0.02);}
-  .notice.urgent { border-color: rgba(198, 93, 93, 0.3); background: rgba(198, 93, 93, 0.05); }
-  .notice.soon { border-color: rgba(212, 154, 74, 0.3); background: rgba(212, 154, 74, 0.05); }
+  .notice { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border-radius: 16px; margin-bottom: 20px; font-size: 15px; border: 1px solid var(--border); background: var(--card); line-height: 1.4; box-shadow: 0 2px 8px var(--shadow-card);}
+  .notice.urgent { border-color: rgba(198, 93, 93, 0.3); background: rgba(198, 93, 93, 0.08); }
+  .notice.soon { border-color: rgba(212, 154, 74, 0.3); background: rgba(212, 154, 74, 0.08); }
   .notice .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--red); flex-shrink: 0; margin-top: 4px;}
 
   .bottom-nav {
     position: fixed; bottom: 0; left: 0; right: 0;
-    background: rgba(253, 251, 247, 0.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    background: var(--nav-bg); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     border-top: 1px solid var(--border);
     display: flex; justify-content: space-around;
     padding-bottom: var(--sab); z-index: 100;
+    overflow-x: auto;
   }
   .nav-item {
-    padding: 12px 0; flex: 1; text-align: center; font-size: 12px; color: var(--muted);
+    padding: 12px 0; flex: 1; min-width: 64px; text-align: center; font-size: 11px; color: var(--muted);
     display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: 600;
     cursor: pointer; transition: color 0.2s;
   }
   .nav-item.active { color: var(--accent); }
-  .nav-item svg { width: 24px; height: 24px; fill: currentColor; }
+  .nav-item svg { width: 22px; height: 22px; fill: currentColor; }
 
   .tab-content { display: none; }
-  .tab-content.active { display: block; animation: fadeIn 0.2s; }
-  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .tab-content.active { display: block; animation: tabIn 0.25s ease-out; }
+  @keyframes tabIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
   .category-list { list-style: none; margin-bottom: 16px; }
   .category-item {
@@ -185,10 +328,27 @@
   .sync-btns { display: flex; gap: 8px; }
   .sync-btns button { flex: 1; }
 
-  /* График */
+  .theme-toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 4px 0;
+  }
+  .theme-toggle-row .theme-name { font-size: 16px; font-weight: 600; }
+  .theme-toggle-row .theme-hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .theme-switch {
+    display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px;
+    background: var(--card2); border: 1px solid var(--border);
+    flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end;
+  }
+  .theme-switch button {
+    padding: 8px 10px; border-radius: 8px; border: none; background: transparent;
+    color: var(--muted); font-size: 12px; font-weight: 600;
+  }
+  .theme-switch button.active { background: var(--accent); color: #FFF; }
+  html[data-theme="dark"] .theme-switch button.active { color: #1C1613; }
+
   .chart-summary {
     background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-    padding: 16px; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(45,34,27,0.03);
+    padding: 16px; margin-bottom: 12px; box-shadow: 0 4px 12px var(--shadow-card);
   }
   .chart-summary .big { font-size: 28px; font-weight: 700; color: var(--accent); letter-spacing: -0.5px; }
   .chart-summary .hint { font-size: 13px; color: var(--muted); margin-top: 4px; }
@@ -207,27 +367,74 @@
   .chart-wrap {
     background: var(--card); border: 1px solid var(--border); border-radius: 16px;
     padding: 12px 8px 8px; margin-bottom: 16px;
-    box-shadow: 0 4px 12px rgba(45,34,27,0.03); position: relative;
+    box-shadow: 0 4px 12px var(--shadow-card); position: relative;
   }
   .chart-wrap svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
-  .chart-legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); padding: 4px 8px 8px; }
+  .chart-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); padding: 4px 8px 8px; }
   .chart-legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
   .chart-legend .sw.avg { background: var(--muted); height: 2px; border-radius: 0; vertical-align: middle; width: 14px; }
+  .chart-legend .sw.plan {
+    background: repeating-linear-gradient(45deg, transparent 0 3px, var(--accent) 3px 4px);
+    border: 1px dashed var(--accent);
+  }
+  .chart-legend .sw.avg-plan { background: var(--yellow); height: 2px; border-radius: 0; vertical-align: middle; width: 14px; }
 
   .cat-bars { list-style: none; }
   .cat-bars li { margin-bottom: 12px; }
-  .cat-bars .line { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px; }
+  .cat-bars .line { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; margin-bottom: 4px; }
   .cat-bars .line .name { font-weight: 600; }
-  .cat-bars .line .val { color: var(--muted); font-weight: 600; }
-  .cat-bars .bar { height: 8px; background: var(--card2); border-radius: 4px; overflow: hidden; }
-  .cat-bars .bar > span { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+  .cat-bars .line .val { color: var(--muted); font-weight: 600; font-size: 12px; text-align: right; }
+  .cat-bars .bar { height: 8px; background: var(--card2); border-radius: 4px; overflow: hidden; display: flex; }
+  .cat-bars .bar > span { display: block; height: 100%; }
+  .cat-bars .bar .bar-paid { background: var(--green); }
+  .cat-bars .bar .bar-unpaid {
+    background: repeating-linear-gradient(45deg, transparent 0 3px, var(--accent) 3px 4px);
+    border-left: 1px solid var(--accent);
+  }
   .cat-bars .empty { color: var(--muted); text-align: center; padding: 16px; font-size: 14px; }
 
   .month-pick-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+
+  /* Пустые состояния */
+  .empty-state {
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    padding: 32px 16px; text-align: center; color: var(--muted);
+  }
+  .empty-state svg { width: 64px; height: 64px; opacity: 0.5; }
+  .empty-state p { font-size: 15px; }
+
+  /* Скелетоны */
+  .skeleton {
+    background: var(--card2); border-radius: 16px; height: 140px;
+    animation: pulse 1.4s ease-in-out infinite; margin-bottom: 12px;
+  }
+  @keyframes pulse { 0%,100% { opacity: 0.5; } 50% { opacity: 1; } }
+
+  /* Архив */
+  .archive-list { list-style: none; }
+  .archive-item {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; margin-bottom: 10px; box-shadow: 0 2px 8px var(--shadow-card);
+    opacity: 0.85;
+  }
+  .archive-item .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+  .archive-item .head .name { font-weight: 700; font-size: 16px; }
+  .archive-item .head .amt { font-weight: 700; color: var(--accent); }
+  .archive-item .meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .archive-item .actions { display: flex; gap: 8px; }
+  .archive-item .actions button { flex: 1; padding: 8px; font-size: 13px; border-radius: 8px; }
+
+  /* Статистика года */
+  .year-stats { list-style: none; }
+  .year-stats li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .year-stats li:last-child { border-bottom: none; }
+  .year-stats .cat { font-weight: 600; }
+  .year-stats .amt { color: var(--muted); font-weight: 700; }
 </style>
 </head>
 <body>
 
+<!-- ===== АКТИВНЫЕ ===== -->
 <div id="tab-active" class="tab-content active">
   <div class="head-row">
     <div>
@@ -245,6 +452,12 @@
     </div>
   </div>
 
+  <div class="search-row">
+    <input type="search" id="searchInput" placeholder="Поиск по названию..." autocomplete="off">
+  </div>
+
+  <div class="templates" id="templatesRow"></div>
+
   <div class="month-bar">
     <button class="nav-month" onclick="shiftMonth(-1)" aria-label="Предыдущий месяц">‹</button>
     <div class="label">
@@ -255,28 +468,43 @@
   </div>
 
   <div class="totals">
+    <div class="t income-t">
+      <div class="lbl">Доходы</div>
+      <div class="val" id="totalIncome">0 ₽</div>
+    </div>
     <div class="t active-t">
-      <div class="lbl">К оплате</div>
+      <div class="lbl">Расходы</div>
       <div class="val" id="totalActive">0 ₽</div>
     </div>
-    <div class="t paid-t">
-      <div class="lbl">Оплачено</div>
-      <div class="val" id="totalPaid">0 ₽</div>
+    <div class="t balance-t">
+      <div class="lbl">Остаток</div>
+      <div class="val" id="totalBalance">0 ₽</div>
     </div>
   </div>
 
-  <div id="notice"></div>
-  <div id="cards-active"></div>
+  <div id="budgetBox"></div>
 
-  <button class="primary" style="width: 100%; padding: 16px; font-size: 18px; border-radius: 16px; margin-top: 8px;" onclick="openExpenseModal()">+ Добавить расход</button>
+  <div id="notice"></div>
+
+  <div class="group-toggle">
+    <button class="active" data-group="date" onclick="setGroupMode('date')">По дате</button>
+    <button data-group="category" onclick="setGroupMode('category')">По категории</button>
+  </div>
+
+  <div id="cards-active"></div>
 </div>
 
+<!-- ===== ОПЛАЧЕНО ===== -->
 <div id="tab-paid" class="tab-content">
   <h1>Оплачено</h1>
   <div class="sub">История ваших платежей ✅</div>
+  <div class="search-row">
+    <input type="search" id="searchPaid" placeholder="Поиск по названию..." autocomplete="off">
+  </div>
   <div class="grid" id="cards-paid"></div>
 </div>
 
+<!-- ===== ГРАФИК ===== -->
 <div id="tab-chart" class="tab-content">
   <h1>График</h1>
   <div class="sub">Средний расход за месяц 📊</div>
@@ -284,7 +512,7 @@
   <div class="chart-summary">
     <div class="row">
       <div>
-        <div class="muted" style="font-weight:600; margin-bottom:4px;">Средний расход</div>
+        <div class="muted" style="font-weight:600; margin-bottom:4px;">Средний расход (факт)</div>
         <div class="big" id="avgMonth">—</div>
       </div>
       <div style="text-align:right;">
@@ -305,19 +533,103 @@
     <svg id="chartSvg" viewBox="0 0 360 220" preserveAspectRatio="none" role="img" aria-label="График расходов по месяцам"></svg>
     <div class="chart-legend">
       <span><span class="sw" style="background: var(--accent);"></span>Оплачено</span>
-      <span><span class="sw avg"></span>Среднее</span>
+      <span><span class="sw plan"></span>Не оплачено</span>
+      <span><span class="sw avg"></span>Среднее (факт)</span>
+      <span><span class="sw avg-plan"></span>Среднее (план)</span>
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" style="margin-bottom:16px;">
     <div class="month-pick-title" id="chartMonthTitle"></div>
     <ul class="cat-bars" id="chartCatBars"></ul>
   </div>
+
+  <div class="card">
+    <div class="month-pick-title">Статистика за год</div>
+    <ul class="year-stats" id="yearStats"></ul>
+  </div>
 </div>
 
+<!-- ===== АРХИВ ===== -->
+<div id="tab-archive" class="tab-content">
+  <h1>Архив</h1>
+  <div class="sub">Удалённые расходы по месяцам 🗄</div>
+
+  <div class="month-bar" style="margin-bottom:12px;">
+    <button class="nav-month" onclick="shiftArchiveMonth(-1)">‹</button>
+    <div class="label">
+      <span class="m-name" id="archiveMonthLabel"></span>
+      <button class="m-today" id="archiveTodayBtn" onclick="goArchiveToday()" hidden>Сегодня</button>
+    </div>
+    <button class="nav-month" onclick="shiftArchiveMonth(1)">›</button>
+  </div>
+
+  <div class="totals" style="margin-bottom:12px;">
+    <div class="t">
+      <div class="lbl">Удалено за месяц</div>
+      <div class="val" id="archiveTotal">0 ₽</div>
+    </div>
+    <div class="t">
+      <div class="lbl">Записей</div>
+      <div class="val" id="archiveCount">0</div>
+    </div>
+  </div>
+
+  <ul class="archive-list" id="archiveList"></ul>
+</div>
+
+<!-- ===== НАСТРОЙКИ ===== -->
 <div id="tab-settings" class="tab-content">
   <h1>Настройки</h1>
   <div class="sub">Синхронизация и данные</div>
+
+  <div class="card" style="margin-bottom: 16px;">
+    <h3 style="margin-bottom: 12px;">Тема оформления</h3>
+    <div class="theme-toggle-row">
+      <div>
+        <div class="theme-name" id="themeNameLabel">Светлая</div>
+        <div class="theme-hint" id="themeHintLabel">Всегда светлая</div>
+      </div>
+      <div class="theme-switch" id="themeSwitch">
+        <button data-theme="light">☀ Светлая</button>
+        <button data-theme="dark">🌙 Тёмная</button>
+        <button data-theme="auto">🕐 Авто</button>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:10px; font-size:12px;">Авто: светлая днём, тёмная после 19:00</p>
+  </div>
+
+  <div class="card" style="margin-bottom: 16px;">
+    <h3 style="margin-bottom: 12px;">Бюджет на месяц</h3>
+    <div class="form-row">
+      <label>Общий лимит, ₽</label>
+      <input type="number" id="budgetTotalInput" min="0" step="1000" placeholder="Например, 50000">
+    </div>
+    <div class="form-row">
+      <label>Лимит по категории (необязательно)</label>
+      <div style="display:flex; gap:6px;">
+        <select id="budgetCatSelect" style="flex:1;"></select>
+        <input type="number" id="budgetCatAmount" min="0" step="500" placeholder="Сумма" style="width:100px;">
+        <button class="ghost" onclick="addCategoryBudget()" style="padding:0 12px;">+</button>
+      </div>
+    </div>
+    <ul id="budgetCatsList" class="category-list"></ul>
+    <button class="primary" onclick="saveBudgets()" style="width:100%; margin-top:8px;">Сохранить бюджет</button>
+  </div>
+
+  <div class="card" style="margin-bottom: 16px;">
+    <h3 style="margin-bottom: 12px;">Шаблоны быстрого добавления</h3>
+    <p class="muted" style="margin-bottom:12px; font-size:13px;">Кнопки над списком расходов. Например: «Квартплата», «Интернет».</p>
+    <div id="templatesList" style="margin-bottom:12px;"></div>
+    <div class="form-row">
+      <input type="text" id="templateName" placeholder="Название шаблона">
+    </div>
+    <div class="form-row" style="display:flex; gap:8px;">
+      <input type="number" id="templateAmount" placeholder="Сумма" min="0" step="10" style="flex:1;">
+      <select id="templateCategory" style="flex:1;"></select>
+    </div>
+    <button class="ghost" onclick="addTemplate()" style="width:100%;">+ Добавить шаблон</button>
+  </div>
 
   <div class="card" style="margin-bottom: 16px;">
     <h3 style="margin-bottom: 12px;">Категории расходов</h3>
@@ -343,10 +655,12 @@
       <label class="ghost" style="cursor:pointer; padding:12px 16px; border-radius:12px; border:1px solid var(--border); text-align: center; font-size: 16px; font-weight: 600;">
         Загрузить файл (Импорт) <input type="file" accept=".json" onchange="importData(event)" style="display:none">
       </label>
+      <button class="ghost" onclick="window.print()">Печать / PDF</button>
     </div>
   </div>
 </div>
 
+<!-- Навигация -->
 <div class="bottom-nav">
   <div class="nav-item active" onclick="switchTab('active', this)">
     <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
@@ -360,25 +674,50 @@
     <svg viewBox="0 0 24 24"><path d="M5 21h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2zM7 17V9h3v8H7zm5 0V5h3v12h-3zm5 0v-5h3v5h-3z"/></svg>
     График
   </div>
+  <div class="nav-item" onclick="switchTab('archive', this)">
+    <svg viewBox="0 0 24 24"><path d="M20.54 5.23l-1.39-1.68C18.88 3.21 18.47 3 18 3H6c-.47 0-.88.21-1.16.55L3.46 5.23C3.17 5.57 3 6.02 3 6.5V19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6.5c0-.48-.17-.93-.46-1.27zM12 17.5L6.5 12H10v-2h4v2h3.5L12 17.5zM5.12 5l.81-1h12l.94 1H5.12z"/></svg>
+    Архив
+  </div>
   <div class="nav-item" onclick="switchTab('settings', this)">
     <svg viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
     Настройки
   </div>
 </div>
 
+<!-- FAB -->
+<button class="fab" id="fab" onclick="openExpenseModal()" aria-label="Добавить">+</button>
+
+<!-- Тосты -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Confirm -->
+<div class="confirm-bg" id="confirmBg">
+  <div class="confirm">
+    <h3 id="confirmTitle">Подтвердите</h3>
+    <p id="confirmText"></p>
+    <div class="actions">
+      <button class="ghost" id="confirmCancel">Отмена</button>
+      <button class="primary" id="confirmOk">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка расхода -->
 <div class="modal-bg" id="expenseModal">
   <div class="modal">
-    <h3 id="expenseModalTitle">Добавить расход</h3>
+    <h3 id="expenseModalTitle">Добавить</h3>
     <input type="hidden" id="expenseId">
+    <div class="type-toggle" id="typeToggle">
+      <button class="active expense" data-type="expense">Расход</button>
+      <button data-type="income">Доход</button>
+    </div>
     <div class="form-row"><label>Название</label><input id="expenseName" placeholder="Например: Квартплата"></div>
     <div class="form-row"><label>Сумма, ₽</label><input type="number" id="expenseAmount" min="0" step="10" inputmode="decimal"></div>
     <div class="form-row"><label>Срок оплаты (дата)</label><input type="date" id="expenseDate"></div>
-    <div class="form-row"><label>Категория</label>
-      <select id="expenseCategory"></select>
-    </div>
-    <div class="form-row checkbox">
+    <div class="form-row"><label>Категория</label><select id="expenseCategory"></select></div>
+    <div class="form-row checkbox" id="recurringRow">
       <input type="checkbox" id="expenseRecurring">
-      <label for="expenseRecurring">Ежемесячный платёж (продлевать при оплате)</label>
+      <label for="expenseRecurring">Ежемесячный платёж</label>
     </div>
     <div class="modal-actions">
       <button class="ghost" onclick="closeModal('expenseModal')">Отмена</button>
@@ -387,13 +726,14 @@
   </div>
 </div>
 
+<!-- Модалка синхронизации -->
 <div class="modal-bg" id="syncModal">
   <div class="modal">
     <h3>Настройка синхронизации</h3>
-    <p class="muted" style="margin-bottom:16px; font-size: 14px;">Введи адрес твоего Worker (Base URL) и Bin ID.</p>
+    <p class="muted" style="margin-bottom:16px; font-size: 14px;">Введи адрес Worker (Base URL) и Bin ID.</p>
     <div id="syncModalStatus" class="muted" style="font-size: 14px; margin-bottom: 12px; font-weight: 600;"></div>
     <div class="form-row"><label>Base URL</label><input type="text" id="syncUrl" placeholder="https://..." autocapitalize="none" autocorrect="off"></div>
-    <div class="form-row"><label>Bin ID</label><input type="text" id="syncBinId" placeholder="ID контейнера" autocapitalize="none" autocorrect="off"></div>
+    <div class="form-row"><label>Bin ID</label><input type="text" id="syncBinId" placeholder="ID" autocapitalize="none" autocorrect="off"></div>
     <div class="modal-actions">
       <button class="ghost" onclick="closeModal('syncModal')">Отмена</button>
       <button class="primary" onclick="saveSyncSettings()">Подключить</button>
@@ -401,11 +741,12 @@
   </div>
 </div>
 
+<!-- Модалка категории -->
 <div class="modal-bg" id="categoryModal">
   <div class="modal">
     <h3 id="categoryModalTitle">Добавить категорию</h3>
     <input type="hidden" id="oldCategoryName">
-    <div class="form-row"><label>Название категории</label><input id="categoryName" placeholder="Например: Питомцы"></div>
+    <div class="form-row"><label>Название</label><input id="categoryName" placeholder="Например: Питомцы"></div>
     <div class="modal-actions">
       <button class="ghost" onclick="closeModal('categoryModal')">Отмена</button>
       <button class="primary" onclick="saveCategory()">Сохранить</button>
@@ -418,19 +759,17 @@
 
 const STORAGE_KEY = 'expenses-tracker-v1';
 const SYNC_KEY = 'expenses-sync-settings';
+const THEME_KEY = 'expenses-theme';
+const NOTIFY_KEY = 'expenses-last-notify';
 const DEFAULT_CATEGORIES = ["ЖКХ", "Связь и интернет", "Транспорт", "Страхование", "Кредиты", "Разное"];
 
 /* ---------- Утилиты дат ---------- */
 function pad2(n) { return String(n).padStart(2, '0'); }
 function toISO(d) { return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; }
 function todayISO() { return toISO(new Date()); }
-function parseISODate(iso) {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(y, m - 1, d);
-}
+function parseISODate(iso) { const [y,m,d] = iso.split('-').map(Number); return new Date(y, m-1, d); }
 function addMonthClamped(iso, months) {
-  const d = parseISODate(iso);
-  const day = d.getDate();
+  const d = parseISODate(iso); const day = d.getDate();
   const target = new Date(d.getFullYear(), d.getMonth() + months, 1);
   const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
   target.setDate(Math.min(day, lastDay));
@@ -442,20 +781,31 @@ function formatDate(iso) {
   const d = parseISODate(iso);
   return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
 }
+function formatRelative(iso) {
+  if (!iso) return '';
+  const d = parseISODate(iso);
+  const today = parseISODate(todayISO());
+  const diff = Math.round((d - today) / 86400000);
+  const abs = formatDate(iso);
+  if (diff === 0) return `сегодня (${abs})`;
+  if (diff === 1) return `завтра (${abs})`;
+  if (diff === -1) return `вчера (${abs})`;
+  if (diff > 0 && diff <= 7) return `через ${diff} дн. (${abs})`;
+  if (diff < 0 && diff >= -7) return `${-diff} дн. назад (${abs})`;
+  return abs;
+}
 function monthLabel(key) {
-  const [y, m] = key.split('-').map(Number);
-  const d = new Date(y, m - 1, 1);
-  return d.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
+  const [y,m] = key.split('-').map(Number);
+  return new Date(y, m-1, 1).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
 }
 function monthShort(key) {
-  const [y, m] = key.split('-').map(Number);
-  const d = new Date(y, m - 1, 1);
-  return d.toLocaleDateString('ru-RU', { month: 'short' }).replace('.', '');
+  const [y,m] = key.split('-').map(Number);
+  return new Date(y, m-1, 1).toLocaleDateString('ru-RU', { month: 'short' }).replace('.', '');
 }
 function currentMonthKey() { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth()+1)}`; }
 function addMonthsKey(key, delta) {
-  const [y, m] = key.split('-').map(Number);
-  const d = new Date(y, m - 1 + delta, 1);
+  const [y,m] = key.split('-').map(Number);
+  const d = new Date(y, m-1+delta, 1);
   return `${d.getFullYear()}-${pad2(d.getMonth()+1)}`;
 }
 
@@ -463,20 +813,23 @@ function addMonthsKey(key, delta) {
 function defaultData() {
   return {
     categories: [...DEFAULT_CATEGORIES],
-    expenses: [
-      { id: 'e1', name: 'Квартплата', amount: 5400, date: '2026-06-10', category: 'ЖКХ', recurring: true, paid: false },
-      { id: 'e2', name: 'Интернет', amount: 800, date: '2026-06-15', category: 'Связь и интернет', recurring: true, paid: false }
-    ]
+    expenses: [],
+    archive: [],
+    budgets: { total: 0, categories: {} },
+    templates: []
   };
 }
 function load() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (!saved) return defaultData();
-    const parsed = JSON.parse(saved);
-    if (!parsed || !Array.isArray(parsed.expenses)) return defaultData();
-    if (!parsed.categories) parsed.categories = [...DEFAULT_CATEGORIES];
-    return parsed;
+    const p = JSON.parse(saved);
+    if (!p || !Array.isArray(p.expenses)) return defaultData();
+    if (!p.categories) p.categories = [...DEFAULT_CATEGORIES];
+    if (!Array.isArray(p.archive)) p.archive = [];
+    if (!p.budgets) p.budgets = { total: 0, categories: {} };
+    if (!Array.isArray(p.templates)) p.templates = [];
+    return p;
   } catch { return defaultData(); }
 }
 
@@ -488,14 +841,107 @@ const ui = {
   monthFilter: '',
   yearFilter: '',
   chartPeriod: 12,
-  chartMonthKey: null
+  chartMonthKey: null,
+  userPickedMonth: false,
+  search: '',
+  searchPaid: '',
+  groupMode: 'date',
+  archiveMonth: currentMonthKey()
 };
 
 const fmt = n => new Intl.NumberFormat('ru-RU').format(Math.round(n)) + ' ₽';
 const uid = () => 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 const escapeHtml = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function haptic(ms = 10) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch {} }
 
-/* ---------- Сохранение + debounce ---------- */
+/* ---------- ТЕМА ---------- */
+function getThemeSetting() {
+  const v = localStorage.getItem(THEME_KEY);
+  return ['light','dark','auto'].includes(v) ? v : 'light';
+}
+function effectiveTheme(setting) {
+  if (setting === 'auto') {
+    const h = new Date().getHours();
+    return (h >= 19 || h < 7) ? 'dark' : 'light';
+  }
+  return setting;
+}
+function applyTheme() {
+  const setting = getThemeSetting();
+  const eff = effectiveTheme(setting);
+  document.documentElement.setAttribute('data-theme', eff);
+  const meta = document.getElementById('themeColorMeta');
+  if (meta) meta.setAttribute('content', eff === 'dark' ? '#1C1613' : '#FDFBF7');
+  document.querySelectorAll('#themeSwitch button').forEach(b => b.classList.toggle('active', b.dataset.theme === setting));
+  const nameEl = document.getElementById('themeNameLabel');
+  const hintEl = document.getElementById('themeHintLabel');
+  if (nameEl && hintEl) {
+    if (setting === 'light') { nameEl.textContent = 'Светлая'; hintEl.textContent = 'Всегда светлая'; }
+    else if (setting === 'dark') { nameEl.textContent = 'Тёмная'; hintEl.textContent = 'Всегда тёмная'; }
+    else { nameEl.textContent = 'Авто'; hintEl.textContent = 'Сейчас ' + (eff === 'dark' ? 'тёмная' : 'светлая'); }
+  }
+  if (document.getElementById('tab-chart').classList.contains('active')) renderChart();
+}
+function setTheme(setting) {
+  if (!['light','dark','auto'].includes(setting)) return;
+  localStorage.setItem(THEME_KEY, setting);
+  applyTheme();
+}
+setInterval(() => { if (getThemeSetting() === 'auto') applyTheme(); }, 60000);
+
+/* ---------- Тосты и confirm ---------- */
+function showToast(message, actionLabel, actionFn, timeout = 4000) {
+  const container = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  const text = document.createElement('span');
+  text.textContent = message;
+  el.appendChild(text);
+  if (actionLabel && actionFn) {
+    const btn = document.createElement('button');
+    btn.className = 'toast-action';
+    btn.textContent = actionLabel;
+    btn.addEventListener('click', () => { closeToast(); actionFn(); });
+    el.appendChild(btn);
+  }
+  container.appendChild(el);
+  let closed = false;
+  function closeToast() {
+    if (closed) return;
+    closed = true;
+    el.classList.add('closing');
+    setTimeout(() => el.remove(), 200);
+  }
+  const timer = setTimeout(closeToast, timeout);
+  return { close: () => { clearTimeout(timer); closeToast(); } };
+}
+function showConfirm(title, text, okLabel = 'OK', cancelLabel = 'Отмена') {
+  return new Promise(resolve => {
+    const bg = document.getElementById('confirmBg');
+    const okBtn = document.getElementById('confirmOk');
+    const cancelBtn = document.getElementById('confirmCancel');
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmText').textContent = text;
+    okBtn.textContent = okLabel;
+    cancelBtn.textContent = cancelLabel;
+    bg.classList.add('open');
+    function done(result) {
+      bg.classList.remove('open');
+      okBtn.removeEventListener('click', onOk);
+      cancelBtn.removeEventListener('click', onCancel);
+      bg.removeEventListener('click', onBg);
+      resolve(result);
+    }
+    function onOk() { done(true); }
+    function onCancel() { done(false); }
+    function onBg(e) { if (e.target === bg) done(false); }
+    okBtn.addEventListener('click', onOk);
+    cancelBtn.addEventListener('click', onCancel);
+    bg.addEventListener('click', onBg);
+  });
+}
+
+/* ---------- Сохранение ---------- */
 let syncTimer = null;
 let syncing = false;
 let syncQueued = false;
@@ -508,7 +954,7 @@ function save(triggerSync = true) {
 function scheduleSync() {
   if (!getSyncSettings()) return;
   clearTimeout(syncTimer);
-  syncTimer = setTimeout(() => { syncToCloud(); }, 800);
+  syncTimer = setTimeout(() => syncToCloud(), 800);
 }
 
 /* ---------- Вкладки ---------- */
@@ -520,6 +966,8 @@ function switchTab(tabId, el) {
   window.scrollTo(0, 0);
   if (tabId === 'active' || tabId === 'paid') renderAll();
   if (tabId === 'chart') renderChart();
+  if (tabId === 'archive') renderArchive();
+  if (tabId === 'settings') renderSettings();
 }
 
 /* ---------- Категории ---------- */
@@ -536,59 +984,56 @@ function renderCategories() {
     span.textContent = cat;
     const actions = document.createElement('div');
     actions.className = 'cat-actions';
-    const btnEdit = document.createElement('button');
-    btnEdit.textContent = 'Изм.';
-    btnEdit.addEventListener('click', () => openCategoryModal(cat));
-    const btnDel = document.createElement('button');
-    btnDel.textContent = 'Удалить';
-    btnDel.style.color = 'var(--red)';
-    btnDel.addEventListener('click', () => deleteCategory(cat));
-    actions.appendChild(btnEdit); actions.appendChild(btnDel);
+    const bE = document.createElement('button');
+    bE.textContent = 'Изм.';
+    bE.addEventListener('click', () => openCategoryModal(cat));
+    const bD = document.createElement('button');
+    bD.textContent = 'Удалить';
+    bD.style.color = 'var(--red)';
+    bD.addEventListener('click', () => deleteCategory(cat));
+    actions.appendChild(bE); actions.appendChild(bD);
     li.appendChild(span); li.appendChild(actions);
     list.appendChild(li);
   });
 
   const select = document.getElementById('expenseCategory');
-  const currentVal = select.value;
+  const cur = select.value;
   select.innerHTML = state.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-  if (state.categories.includes(currentVal)) select.value = currentVal;
+  if (state.categories.includes(cur)) select.value = cur;
 
   const filter = document.getElementById('categoryFilter');
-  const filterVal = ui.categoryFilter;
+  const fv = ui.categoryFilter;
   filter.innerHTML = '<option value="">Все категории</option>' +
     state.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-  filter.value = state.categories.includes(filterVal) ? filterVal : '';
+  filter.value = state.categories.includes(fv) ? fv : '';
   ui.categoryFilter = filter.value;
+
+  const budgetSel = document.getElementById('budgetCatSelect');
+  budgetSel.innerHTML = state.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+  const tplCat = document.getElementById('templateCategory');
+  tplCat.innerHTML = state.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
 }
 
 function renderMonthYearFilters() {
   const months = ['01','02','03','04','05','06','07','08','09','10','11','12'];
-  const mNames = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
-
-  const monthSel = document.getElementById('monthFilter');
-  const yearSel = document.getElementById('yearFilter');
-
+  const names = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  const ms = document.getElementById('monthFilter');
+  const ys = document.getElementById('yearFilter');
   const curM = ui.monthFilter;
-  monthSel.innerHTML = '<option value="">Все месяцы</option>' +
-    months.map((m, i) => `<option value="${m}">${mNames[i]}</option>`).join('');
-  monthSel.value = curM;
-
+  ms.innerHTML = '<option value="">Все месяцы</option>' + months.map((m,i) => `<option value="${m}">${names[i]}</option>`).join('');
+  ms.value = curM;
   const years = new Set();
-  state.expenses.forEach(e => {
-    if (e.date) years.add(e.date.slice(0, 4));
-    if (e.paidAt) years.add(e.paidAt.slice(0, 4));
-  });
+  state.expenses.forEach(e => { if (e.date) years.add(e.date.slice(0,4)); if (e.paidAt) years.add(e.paidAt.slice(0,4)); });
   years.add(String(new Date().getFullYear()));
-  const sortedYears = [...years].sort().reverse();
-
+  const sorted = [...years].sort().reverse();
   const curY = ui.yearFilter;
-  yearSel.innerHTML = '<option value="">Все годы</option>' +
-    sortedYears.map(y => `<option value="${y}">${y}</option>`).join('');
-  yearSel.value = curY;
+  ys.innerHTML = '<option value="">Все годы</option>' + sorted.map(y => `<option value="${y}">${y}</option>`).join('');
+  ys.value = curY;
 }
 
 function openCategoryModal(name = null) {
-  document.getElementById('categoryModalTitle').textContent = name ? 'Изменить категорию' : 'Добавить категорию';
+  document.getElementById('categoryModalTitle').textContent = name ? 'Изменить' : 'Добавить';
   document.getElementById('oldCategoryName').value = name || '';
   document.getElementById('categoryName').value = name || '';
   document.getElementById('categoryModal').classList.add('open');
@@ -596,34 +1041,35 @@ function openCategoryModal(name = null) {
 function saveCategory() {
   const oldName = document.getElementById('oldCategoryName').value;
   const newName = document.getElementById('categoryName').value.trim();
-  if (!newName) { alert('Введите название'); return; }
+  if (!newName) { showToast('Введите название'); return; }
   if (oldName) {
     const idx = state.categories.indexOf(oldName);
     if (idx !== -1) {
-      if (oldName !== newName && state.categories.includes(newName)) { alert('Такая категория уже существует'); return; }
+      if (oldName !== newName && state.categories.includes(newName)) { showToast('Такая категория уже есть'); return; }
       state.categories[idx] = newName;
       state.expenses.forEach(e => { if (e.category === oldName) e.category = newName; });
     }
   } else {
-    if (state.categories.includes(newName)) { alert('Такая категория уже существует'); return; }
+    if (state.categories.includes(newName)) { showToast('Такая категория уже есть'); return; }
     state.categories.push(newName);
   }
   save(); closeModal('categoryModal'); renderAll();
-  if (document.getElementById('tab-chart').classList.contains('active')) renderChart();
 }
-function deleteCategory(name) {
-  if (state.categories.length <= 1) { alert('Должна остаться хотя бы одна категория'); return; }
+async function deleteCategory(name) {
+  if (state.categories.length <= 1) { showToast('Должна остаться хотя бы одна категория'); return; }
   const used = state.expenses.some(e => e.category === name);
+  const ok = await showConfirm(
+    'Удалить категорию?',
+    used ? `К категории "${name}" привязаны расходы. Они перейдут в "Разное".` : `Удалить категорию "${name}"?`,
+    'Удалить', 'Отмена'
+  );
+  if (!ok) return;
   if (used) {
-    if (!confirm(`К категории "${name}" привязаны расходы. При удалении они перейдут в "Разное". Продолжить?`)) return;
     state.expenses.forEach(e => { if (e.category === name) e.category = 'Разное'; });
     if (!state.categories.includes('Разное')) state.categories.push('Разное');
-  } else {
-    if (!confirm(`Удалить категорию "${name}"?`)) return;
   }
   state.categories = state.categories.filter(c => c !== name);
   save(); renderAll();
-  if (document.getElementById('tab-chart').classList.contains('active')) renderChart();
 }
 
 /* ---------- Синхронизация ---------- */
@@ -636,8 +1082,7 @@ function updateSyncStatus(text, color = 'var(--muted)') {
 }
 function openSyncModal() {
   const s = getSyncSettings();
-  const st = document.getElementById('syncModalStatus');
-  st.textContent = '';
+  document.getElementById('syncModalStatus').textContent = '';
   document.getElementById('syncUrl').value = s ? s.url : '';
   document.getElementById('syncBinId').value = s ? s.binId : '';
   document.getElementById('syncModal').classList.add('open');
@@ -646,83 +1091,61 @@ async function saveSyncSettings() {
   const url = document.getElementById('syncUrl').value.trim().replace(/\/$/, '');
   const binId = document.getElementById('syncBinId').value.trim();
   const st = document.getElementById('syncModalStatus');
-  if (!url || !binId) { alert('Заполни оба поля'); return; }
+  if (!url || !binId) { st.textContent = 'Заполни оба поля'; st.style.color = 'var(--red)'; return; }
   localStorage.setItem(SYNC_KEY, JSON.stringify({ url, binId }));
   st.textContent = 'Проверка...'; st.style.color = 'var(--accent)';
   const ok = await loadFromCloud({ silent: true });
-  if (ok) {
-    closeModal('syncModal');
-    updateSyncStatus('Данные обновлены', 'var(--green)');
-    if (document.getElementById('tab-chart').classList.contains('active')) renderChart();
-  } else {
-    st.textContent = 'Не удалось подключиться. Проверь URL и Bin ID.';
-    st.style.color = 'var(--red)';
-    localStorage.removeItem(SYNC_KEY);
-    updateSyncStatus('');
-  }
+  if (ok) { closeModal('syncModal'); updateSyncStatus('Данные обновлены', 'var(--green)'); }
+  else { st.textContent = 'Не удалось подключиться'; st.style.color = 'var(--red)'; localStorage.removeItem(SYNC_KEY); }
 }
-function disableSync() {
-  if (!confirm('Отключить синхронизацию? Данные останутся на устройстве.')) return;
+async function disableSync() {
+  const ok = await showConfirm('Отключить синхронизацию?', 'Данные останутся на устройстве.', 'Отключить');
+  if (!ok) return;
   localStorage.removeItem(SYNC_KEY);
   updateSyncStatus('');
-  alert('Синхронизация отключена');
+  showToast('Синхронизация отключена');
 }
 async function syncToCloud() {
-  const s = getSyncSettings();
-  if (!s) return;
+  const s = getSyncSettings(); if (!s) return;
   if (syncing) { syncQueued = true; return; }
   syncing = true;
   updateSyncStatus('Сохранение...', 'var(--accent)');
   try {
-    const res = await fetch(`${s.url}/bins/${s.binId}`, {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state)
-    });
-    if (!res.ok) throw new Error('Ошибка записи');
-    updateSyncStatus('Сохранено в облако', 'var(--green)');
-  } catch (e) {
-    updateSyncStatus('Ошибка синхронизации', 'var(--red)');
-  } finally {
-    syncing = false;
-    if (syncQueued) { syncQueued = false; scheduleSync(); }
-  }
+    const res = await fetch(`${s.url}/bins/${s.binId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) });
+    if (!res.ok) throw new Error();
+    updateSyncStatus('Сохранено', 'var(--green)');
+  } catch { updateSyncStatus('Ошибка синхронизации', 'var(--red)'); }
+  finally { syncing = false; if (syncQueued) { syncQueued = false; scheduleSync(); } }
 }
 async function loadFromCloud({ silent = false } = {}) {
-  const s = getSyncSettings();
-  if (!s) return false;
+  const s = getSyncSettings(); if (!s) return false;
   if (!silent) updateSyncStatus('Загрузка...', 'var(--accent)');
   try {
-    const res = await fetch(`${s.url}/bins/${s.binId}`, { method: 'GET', headers: { 'Content-Type': 'application/json' } });
-    if (!res.ok) throw new Error('Ошибка чтения');
+    const res = await fetch(`${s.url}/bins/${s.binId}`, { headers: { 'Content-Type': 'application/json' } });
+    if (!res.ok) throw new Error();
     const data = await res.json();
     if (data && Array.isArray(data.expenses)) {
       state = data;
       if (!state.categories) state.categories = [...DEFAULT_CATEGORIES];
-      save(false);
-      renderAll();
-      if (document.getElementById('tab-chart').classList.contains('active')) renderChart();
+      if (!Array.isArray(state.archive)) state.archive = [];
+      if (!state.budgets) state.budgets = { total: 0, categories: {} };
+      if (!Array.isArray(state.templates)) state.templates = [];
+      save(false); renderAll();
       if (!silent) updateSyncStatus('Данные обновлены', 'var(--green)');
       return true;
     }
-    await syncToCloud();
-    return true;
-  } catch (e) {
-    if (!silent) updateSyncStatus('Ошибка загрузки', 'var(--red)');
-    return false;
-  }
+    await syncToCloud(); return true;
+  } catch { if (!silent) updateSyncStatus('Ошибка загрузки', 'var(--red)'); return false; }
 }
 
-/* ---------- Месяц (главная) ---------- */
+/* ---------- Месяц ---------- */
 function shiftMonth(delta) {
-  ui.monthFilter = '';
-  ui.yearFilter = '';
-  ui.monthKey = addMonthsKey(ui.monthKey, delta);
-  renderAll();
+  ui.userPickedMonth = true; ui.monthFilter = ''; ui.yearFilter = '';
+  ui.monthKey = addMonthsKey(ui.monthKey, delta); renderAll();
 }
 function goToday() {
-  ui.monthFilter = '';
-  ui.yearFilter = '';
-  ui.monthKey = currentMonthKey();
-  renderAll();
+  ui.userPickedMonth = false; ui.monthFilter = ''; ui.yearFilter = '';
+  ui.monthKey = currentMonthKey(); renderAll();
 }
 function renderMonthBar() {
   if (ui.yearFilter || ui.monthFilter) {
@@ -731,36 +1154,68 @@ function renderMonthBar() {
     ui.monthKey = `${y}-${m}`;
   }
   document.getElementById('monthLabel').textContent = monthLabel(ui.monthKey);
-  const btn = document.getElementById('monthTodayBtn');
-  btn.hidden = (ui.monthKey === currentMonthKey());
+  document.getElementById('monthTodayBtn').hidden = (ui.monthKey === currentMonthKey());
+}
+
+/* ---------- Авто-смена календаря ---------- */
+let lastCalendarKey = currentMonthKey();
+function checkCalendarRollover() {
+  const nowKey = currentMonthKey();
+  if (nowKey === lastCalendarKey) return false;
+  const oldKey = lastCalendarKey; lastCalendarKey = nowKey;
+  if (!ui.userPickedMonth || ui.monthKey === oldKey) {
+    ui.monthKey = nowKey; ui.monthFilter = ''; ui.yearFilter = ''; ui.userPickedMonth = false;
+  }
+  renderMonthYearFilters(); renderMonthBar(); renderTotals();
+  renderActiveGrouped(); renderPaidList();
+  if (document.getElementById('tab-chart').classList.contains('active')) renderChart();
+  return true;
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkCalendarRollover(); checkDailyNotify(); } });
+window.addEventListener('focus', () => checkCalendarRollover());
+setInterval(() => checkCalendarRollover(), 30000);
+
+/* ---------- Локальные напоминания ---------- */
+function checkDailyNotify() {
+  try {
+    const today = todayISO();
+    const last = localStorage.getItem(NOTIFY_KEY);
+    if (last === today) return;
+    const todayItems = state.expenses.filter(e => !e.paid && e.type !== 'income' && e.date === today);
+    const overdue = state.expenses.filter(e => !e.paid && e.type !== 'income' && parseISODate(e.date) < parseISODate(today));
+    if (todayItems.length === 0 && overdue.length === 0) return;
+    const parts = [];
+    if (overdue.length) parts.push(`просрочено: ${overdue.length} на ${fmt(overdue.reduce((s,e)=>s+e.amount,0))}`);
+    if (todayItems.length) parts.push(`сегодня: ${todayItems.length} на ${fmt(todayItems.reduce((s,e)=>s+e.amount,0))}`);
+    showToast('Напоминание — ' + parts.join(', '), null, null, 8000);
+    localStorage.setItem(NOTIFY_KEY, today);
+  } catch {}
 }
 
 /* ---------- Notice ---------- */
 function renderNotice() {
   const box = document.getElementById('notice');
   const today = parseISODate(todayISO());
-  const overdue = state.expenses.filter(e => !e.paid && parseISODate(e.date) < today);
+  const overdue = state.expenses.filter(e => !e.paid && e.type !== 'income' && parseISODate(e.date) < today);
   const soon = state.expenses.filter(e => {
-    if (e.paid) return false;
-    const d = parseISODate(e.date);
-    const diff = (d - today) / 86400000;
+    if (e.paid || e.type === 'income') return false;
+    const diff = (parseISODate(e.date) - today) / 86400000;
     return diff >= 0 && diff <= 3;
   });
   if (overdue.length > 0) {
-    box.innerHTML = `<div class="notice urgent"><span class="dot"></span><span>Просрочено: <strong>${overdue.length}</strong> на сумму ${fmt(overdue.reduce((s,e)=>s+e.amount,0))}</span></div>`;
+    box.innerHTML = `<div class="notice urgent"><span class="dot"></span><span>Просрочено: <strong>${overdue.length}</strong> на ${fmt(overdue.reduce((s,e)=>s+e.amount,0))}</span></div>`;
   } else if (soon.length > 0) {
-    box.innerHTML = `<div class="notice soon"><span class="dot" style="background:var(--yellow)"></span><span>Скоро оплата: <strong>${soon.length}</strong> (в ближайшие 3 дня)</span></div>`;
-  } else {
-    box.innerHTML = '';
-  }
+    box.innerHTML = `<div class="notice soon"><span class="dot" style="background:var(--yellow)"></span><span>Скоро оплата: <strong>${soon.length}</strong> (ближайшие 3 дня)</span></div>`;
+  } else { box.innerHTML = ''; }
 }
 
-/* ---------- Карточки ---------- */
+/* ---------- Матчинг ---------- */
 function matchesFilter(e) { return !ui.categoryFilter || e.category === ui.categoryFilter; }
+function matchesSearch(e, q) { return !q || (e.name || '').toLowerCase().includes(q.toLowerCase()); }
 function matchesMonth(iso, key) {
   if (!iso) return false;
   if (ui.monthFilter || ui.yearFilter) {
-    const [y, m] = iso.split('-');
+    const [y,m] = iso.split('-');
     if (ui.yearFilter && y !== ui.yearFilter) return false;
     if (ui.monthFilter && m !== ui.monthFilter) return false;
     return true;
@@ -769,90 +1224,224 @@ function matchesMonth(iso, key) {
 }
 function activeListForMonth(key) {
   return state.expenses
-    .filter(e => !e.paid && matchesMonth(e.date, key) && matchesFilter(e))
-    .sort((a, b) => parseISODate(a.date) - parseISODate(b.date));
+    .filter(e => !e.paid && e.type !== 'income' && matchesMonth(e.date, key) && matchesFilter(e) && matchesSearch(e, ui.search))
+    .sort((a,b) => parseISODate(a.date) - parseISODate(b.date));
+}
+function incomeListForMonth(key) {
+  return state.expenses
+    .filter(e => e.type === 'income' && matchesMonth(e.date, key) && matchesFilter(e) && matchesSearch(e, ui.search))
+    .sort((a,b) => parseISODate(a.date) - parseISODate(b.date));
 }
 function paidListForMonth(key) {
   return state.expenses
-    .filter(e => e.paid && matchesMonth(e.paidAt || e.date, key) && matchesFilter(e))
-    .sort((a, b) => parseISODate(b.paidAt || b.date) - parseISODate(a.paidAt || a.date));
+    .filter(e => e.paid && e.type !== 'income' && matchesMonth(e.paidAt || e.date, key) && matchesFilter(e) && matchesSearch(e, ui.searchPaid))
+    .sort((a,b) => parseISODate(b.paidAt || b.date) - parseISODate(a.paidAt || a.date));
 }
+
+/* ---------- Итоги + бюджет ---------- */
 function renderTotals() {
   const act = activeListForMonth(ui.monthKey);
+  const inc = incomeListForMonth(ui.monthKey);
   const paid = paidListForMonth(ui.monthKey);
-  document.getElementById('totalActive').textContent = fmt(act.reduce((s,e)=>s+e.amount,0));
-  document.getElementById('totalPaid').textContent = fmt(paid.reduce((s,e)=>s+e.amount,0));
+  const totalExpense = paid.reduce((s,e)=>s+e.amount,0) + act.reduce((s,e)=>s+e.amount,0);
+  const totalIncome = inc.reduce((s,e)=>s+e.amount,0);
+  document.getElementById('totalIncome').textContent = fmt(totalIncome);
+  document.getElementById('totalActive').textContent = fmt(totalExpense);
+  const bal = totalIncome - totalExpense;
+  const balEl = document.getElementById('totalBalance');
+  balEl.textContent = fmt(bal);
+  balEl.parentElement.classList.toggle('neg', bal < 0);
+
+  renderBudgetBox(totalExpense);
 }
+function renderBudgetBox(totalExpense) {
+  const box = document.getElementById('budgetBox');
+  const total = state.budgets && state.budgets.total || 0;
+  if (!total && Object.keys(state.budgets?.categories || {}).length === 0) { box.innerHTML = ''; return; }
+  let html = '';
+  if (total > 0) {
+    const pct = Math.min(100, (totalExpense / total) * 100);
+    const cls = pct >= 100 ? 'over' : pct >= 80 ? 'warn' : '';
+    const over = totalExpense > total;
+    html += `<div class="budget-box">
+      <div class="head">
+        <span class="lbl">Бюджет на месяц</span>
+        <span class="val ${over ? 'over' : ''}">${fmt(totalExpense)} / ${fmt(total)}</span>
+      </div>
+      <div class="bar"><span class="${cls}" style="width:${pct}%"></span></div>
+    </div>`;
+  }
+  const cats = state.budgets?.categories || {};
+  Object.entries(cats).forEach(([cat, lim]) => {
+    const spent = state.expenses
+      .filter(e => e.type !== 'income' && (e.paid ? (e.paidAt || e.date) : e.date) && monthKey(e.paid ? (e.paidAt || e.date) : e.date) === ui.monthKey && e.category === cat)
+      .reduce((s,e)=>s+e.amount,0);
+    if (spent <= 0) return;
+    const pct = Math.min(100, (spent / lim) * 100);
+    const cls = pct >= 100 ? 'over' : pct >= 80 ? 'warn' : '';
+    const over = spent > lim;
+    html += `<div class="budget-box">
+      <div class="head">
+        <span class="lbl">${escapeHtml(cat)}</span>
+        <span class="val ${over ? 'over' : ''}">${fmt(spent)} / ${fmt(lim)}</span>
+      </div>
+      <div class="bar"><span class="${cls}" style="width:${pct}%"></span></div>
+    </div>`;
+  });
+  box.innerHTML = html;
+}
+
+/* ---------- Рендер активных ---------- */
+function setGroupMode(mode) {
+  ui.groupMode = mode;
+  document.querySelectorAll('.group-toggle button').forEach(b => b.classList.toggle('active', b.dataset.group === mode));
+  renderActiveGrouped();
+}
+
 function renderActiveGrouped() {
   const box = document.getElementById('cards-active');
   box.innerHTML = '';
   const list = activeListForMonth(ui.monthKey);
+  const income = incomeListForMonth(ui.monthKey);
   const today = parseISODate(todayISO());
-  if (list.length === 0) {
-    box.innerHTML = '<p class="muted" style="text-align: center; padding: 32px;">За этот месяц ничего нет 🎉</p>';
+
+  if (list.length === 0 && income.length === 0) {
+    box.innerHTML = `<div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+      <p>За этот месяц пока ничего нет</p>
+      <button class="primary" onclick="openExpenseModal()">+ Добавить</button>
+    </div>`;
     return;
   }
-  const groups = [
-    { title: 'Просрочено', items: [] },
-    { title: 'Скоро (3 дня)', items: [] },
-    { title: 'Позже', items: [] }
-  ];
-  list.forEach(e => {
-    const diff = (parseISODate(e.date) - today) / 86400000;
-    if (diff < 0) groups[0].items.push(e);
-    else if (diff <= 3) groups[1].items.push(e);
-    else groups[2].items.push(e);
-  });
-  groups.forEach(g => {
-    if (g.items.length === 0) return;
+
+  if (income.length > 0) {
     const title = document.createElement('div');
     title.className = 'group-title';
-    title.textContent = g.title + ' · ' + fmt(g.items.reduce((s,e)=>s+e.amount,0));
+    title.textContent = 'Доходы · ' + fmt(income.reduce((s,e)=>s+e.amount,0));
     box.appendChild(title);
     const wrap = document.createElement('div');
     wrap.className = 'grid';
-    g.items.forEach(e => wrap.appendChild(renderActiveCard(e)));
+    income.forEach(e => wrap.appendChild(renderIncomeCard(e)));
     box.appendChild(wrap);
-  });
+  }
+
+  if (list.length === 0) return;
+
+  if (ui.groupMode === 'category') {
+    const groups = new Map();
+    list.forEach(e => {
+      if (!groups.has(e.category)) groups.set(e.category, []);
+      groups.get(e.category).push(e);
+    });
+    const sorted = [...groups.entries()].sort((a,b) => b[1].reduce((s,e)=>s+e.amount,0) - a[1].reduce((s,e)=>s+e.amount,0));
+    sorted.forEach(([cat, items]) => {
+      const t = document.createElement('div');
+      t.className = 'group-title';
+      t.textContent = cat + ' · ' + fmt(items.reduce((s,e)=>s+e.amount,0));
+      box.appendChild(t);
+      const wrap = document.createElement('div');
+      wrap.className = 'grid';
+      items.forEach(e => wrap.appendChild(renderActiveCard(e)));
+      box.appendChild(wrap);
+    });
+  } else {
+    const groups = [
+      { title: 'Просрочено', items: [] },
+      { title: 'Скоро (3 дня)', items: [] },
+      { title: 'Позже', items: [] }
+    ];
+    list.forEach(e => {
+      const diff = (parseISODate(e.date) - today) / 86400000;
+      if (diff < 0) groups[0].items.push(e);
+      else if (diff <= 3) groups[1].items.push(e);
+      else groups[2].items.push(e);
+    });
+    groups.forEach(g => {
+      if (g.items.length === 0) return;
+      const t = document.createElement('div');
+      t.className = 'group-title';
+      t.textContent = g.title + ' · ' + fmt(g.items.reduce((s,e)=>s+e.amount,0));
+      box.appendChild(t);
+      const wrap = document.createElement('div');
+      wrap.className = 'grid';
+      g.items.forEach(e => wrap.appendChild(renderActiveCard(e)));
+      box.appendChild(wrap);
+    });
+  }
 }
+
+function renderIncomeCard(e) {
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.innerHTML = `
+    <div class="bank"><span>Доход</span><span>${formatDate(e.date)}</span></div>
+    <h3>${escapeHtml(e.name)}</h3>
+    <div class="amount" style="color:var(--green);">+${fmt(e.amount)}</div>
+    <span class="badge income">Доход</span>
+    <div class="card-actions">
+      <button class="ghost">Изм.</button>
+      <button class="danger">Удалить</button>
+    </div>`;
+  const [bE, bD] = el.querySelectorAll('.card-actions button');
+  bE.addEventListener('click', () => openExpenseModal(e.id));
+  bD.addEventListener('click', () => removeExpense(e.id));
+  return el;
+}
+
 function renderActiveCard(e) {
   const today = parseISODate(todayISO());
   const isOverdue = parseISODate(e.date) < today;
   const isSoon = !isOverdue && (parseISODate(e.date) - today) / 86400000 <= 3;
-  let statusBadge = '<span class="badge">Ожидает</span>';
-  if (isOverdue) statusBadge = '<span class="badge red">Просрочено</span>';
-  else if (isSoon) statusBadge = '<span class="badge yellow">Скоро</span>';
-  const el = document.createElement('div');
-  el.className = 'card';
-  el.innerHTML = `
-    <div class="bank"><span>${escapeHtml(e.category)}</span><span>${e.recurring ? 'Ежемесячно' : 'Разово'}</span></div>
-    <h3>${escapeHtml(e.name)}</h3>
-    <div class="amount">${fmt(e.amount)}</div>
-    <div class="muted" style="margin-bottom: 12px;">Срок: ${formatDate(e.date)}</div>
-    ${statusBadge}
-    <div class="card-actions">
-      <button class="success">Оплачено</button>
-      <button class="ghost">Изм.</button>
-      <button class="danger">Удалить</button>
+  let badge = '<span class="badge">Ожидает</span>';
+  if (isOverdue) badge = '<span class="badge red">Просрочено</span>';
+  else if (isSoon) badge = '<span class="badge yellow">Скоро</span>';
+
+  const wrap = document.createElement('div');
+  wrap.className = 'swipe-wrap';
+  wrap.innerHTML = `
+    <div class="swipe-hint left">✓ Оплатить</div>
+    <div class="swipe-hint right">✕ Удалить</div>
+    <div class="card">
+      <div class="bank"><span>${escapeHtml(e.category)}</span><span>${e.recurring ? 'Ежемесячно' : 'Разово'}</span></div>
+      <h3>${escapeHtml(e.name)}</h3>
+      <div class="amount copyable" title="Долгий тап — скопировать">${fmt(e.amount)}</div>
+      <div class="muted" style="margin-bottom: 12px;">Срок: ${formatRelative(e.date)}</div>
+      ${badge}
+      <div class="card-actions">
+        <button class="success">Оплачено</button>
+        <button class="ghost">Изм.</button>
+        <button class="danger">Удалить</button>
+      </div>
     </div>`;
-  const [bPay, bEdit, bDel] = el.querySelectorAll('.card-actions button');
+  const card = wrap.querySelector('.card');
+  const [bPay, bEdit, bDel] = wrap.querySelectorAll('.card-actions button');
   bPay.addEventListener('click', () => markPaid(e.id));
   bEdit.addEventListener('click', () => openExpenseModal(e.id));
-  bDel.addEventListener('click', () => deleteExpense(e.id));
-  return el;
+  bDel.addEventListener('click', () => removeExpense(e.id));
+  attachSwipe(wrap, card, {
+    onLeft: () => markPaid(e.id),
+    onRight: () => removeExpense(e.id)
+  });
+  const amountEl = wrap.querySelector('.copyable');
+  attachLongPress(amountEl, () => {
+    navigator.clipboard?.writeText(String(e.amount)).then(() => showToast('Сумма скопирована'));
+  });
+  return wrap;
 }
+
 function renderPaidList() {
   const box = document.getElementById('cards-paid');
   box.innerHTML = '';
   const paid = paidListForMonth(ui.monthKey);
   if (paid.length === 0) {
-    box.innerHTML = '<p class="muted" style="text-align: center; padding: 32px;">Нет оплаченных за этот месяц.</p>';
+    box.innerHTML = `<div class="empty-state"><p>Нет оплаченных за этот месяц</p></div>`;
     return;
   }
   paid.forEach(e => {
     const el = document.createElement('div');
     el.className = 'card';
-    el.style.opacity = '0.75'; el.style.background = '#FAFAFA';
+    el.style.opacity = '0.8';
+    el.style.background = 'var(--paid-card-bg)';
     el.innerHTML = `
       <div class="bank"><span>${escapeHtml(e.category)}</span><span>${e.recurring ? 'Ежемесячно' : 'Разово'}</span></div>
       <h3>${escapeHtml(e.name)}</h3>
@@ -867,142 +1456,220 @@ function renderPaidList() {
     const [bBack, bEdit, bDel] = el.querySelectorAll('.card-actions button');
     bBack.addEventListener('click', () => markUnpaid(e.id));
     bEdit.addEventListener('click', () => openExpenseModal(e.id));
-    bDel.addEventListener('click', () => deleteExpense(e.id));
+    bDel.addEventListener('click', () => removeExpense(e.id));
     box.appendChild(el);
   });
+}
+
+/* ---------- Свайпы ---------- */
+function attachSwipe(wrap, card, { onLeft, onRight }) {
+  let startX = 0, startY = 0, dx = 0, dragging = false, decided = false, dirLocked = null;
+  card.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    dx = 0; dragging = true; decided = false; dirLocked = null;
+    card.style.transition = 'none';
+  }, { passive: true });
+  card.addEventListener('touchmove', e => {
+    if (!dragging) return;
+    const x = e.touches[0].clientX, y = e.touches[0].clientY;
+    const ddx = x - startX, ddy = y - startY;
+    if (!decided) {
+      if (Math.abs(ddx) < 8 && Math.abs(ddy) < 8) return;
+      decided = true;
+      dirLocked = Math.abs(ddx) > Math.abs(ddy) ? 'h' : 'v';
+    }
+    if (dirLocked !== 'h') return;
+    dx = ddx;
+    const max = 100;
+    const off = Math.max(-max, Math.min(max, dx));
+    card.style.transform = `translateX(${off}px)`;
+  }, { passive: true });
+  card.addEventListener('touchend', () => {
+    if (!dragging) return;
+    dragging = false;
+    card.style.transition = 'transform 0.2s';
+    if (dx <= -80) { card.style.transform = 'translateX(-100%)'; setTimeout(onLeft, 150); return; }
+    if (dx >= 80) { card.style.transform = 'translateX(100%)'; setTimeout(onRight, 150); return; }
+    card.style.transform = 'translateX(0)';
+  });
+}
+function attachLongPress(el, fn) {
+  if (!el) return;
+  let timer = null;
+  el.addEventListener('touchstart', () => { timer = setTimeout(fn, 600); }, { passive: true });
+  ['touchend','touchmove','touchcancel'].forEach(ev => el.addEventListener(ev, () => clearTimeout(timer), { passive: true }));
+  el.addEventListener('contextmenu', e => { e.preventDefault(); fn(); });
 }
 
 /* ---------- График ---------- */
 function getPaidByMonth(key) {
   let sum = 0;
   state.expenses.forEach(e => {
-    if (!e.paid) return;
-    const k = monthKey(e.paidAt || e.date);
-    if (k === key) sum += e.amount;
+    if (!e.paid || e.type === 'income') return;
+    if (monthKey(e.paidAt || e.date) === key) sum += e.amount;
+  });
+  return sum;
+}
+function getUnpaidByMonth(key) {
+  let sum = 0;
+  state.expenses.forEach(e => {
+    if (e.paid || e.type === 'income') return;
+    if (monthKey(e.date) === key) sum += e.amount;
   });
   return sum;
 }
 function getCategoryBreakdown(key) {
   const map = new Map();
+  const ensure = c => { if (!map.has(c)) map.set(c, { category: c, paid: 0, unpaid: 0 }); return map.get(c); };
   state.expenses.forEach(e => {
-    if (!e.paid) return;
-    const k = monthKey(e.paidAt || e.date);
+    if (e.type === 'income') return;
+    const k = monthKey(e.paid ? (e.paidAt || e.date) : e.date);
     if (k !== key) return;
-    map.set(e.category, (map.get(e.category) || 0) + e.amount);
+    const row = ensure(e.category);
+    if (e.paid) row.paid += e.amount; else row.unpaid += e.amount;
   });
-  return [...map.entries()].sort((a, b) => b[1] - a[1]);
+  return [...map.values()].map(r => ({ ...r, total: r.paid + r.unpaid })).sort((a,b) => b.total - a.total);
 }
 function getMonthSeries(n) {
   const keys = [];
   const cur = currentMonthKey();
-  for (let i = n - 1; i >= 0; i--) keys.push(addMonthsKey(cur, -i));
-  return keys.map(k => ({ key: k, value: getPaidByMonth(k) }));
+  for (let i = n-1; i >= 0; i--) keys.push(addMonthsKey(cur, -i));
+  return keys.map(k => ({ key: k, paid: getPaidByMonth(k), unpaid: getUnpaidByMonth(k) }));
 }
 function renderChart() {
   const n = ui.chartPeriod;
   const series = getMonthSeries(n);
+  const withPaid = series.filter(s => s.paid > 0);
+  const avgPaid = withPaid.length ? withPaid.reduce((s,x)=>s+x.paid,0) / withPaid.length : 0;
+  const withPlan = series.filter(s => (s.paid + s.unpaid) > 0);
+  const avgPlan = withPlan.length ? withPlan.reduce((s,x)=>s+x.paid+x.unpaid,0) / withPlan.length : 0;
+  const totalPaid = series.reduce((s,x)=>s+x.paid,0);
+  const totalPlan = series.reduce((s,x)=>s+x.paid+x.unpaid,0);
 
-  const withData = series.filter(s => s.value > 0);
-  const avg = withData.length ? withData.reduce((s, x) => s + x.value, 0) / withData.length : 0;
-  const totalAll = series.reduce((s, x) => s + x.value, 0);
-
-  document.getElementById('avgMonth').textContent = avg ? fmt(avg) + ' / мес' : '—';
-  document.getElementById('totalAll').textContent = fmt(totalAll);
-  document.getElementById('monthsCount').textContent = withData.length
-    ? `по ${withData.length} мес с оплатами`
-    : 'нет оплат за период';
+  document.getElementById('avgMonth').textContent = avgPaid ? fmt(avgPaid) + ' / мес' : '—';
+  document.getElementById('totalAll').textContent = fmt(totalPaid);
+  document.getElementById('monthsCount').textContent = withPaid.length
+    ? `по ${withPaid.length} мес с оплатами · план ${fmt(totalPlan)}`
+    : (totalPlan ? `план ${fmt(totalPlan)}, оплат пока нет` : 'нет данных');
 
   const selKey = (ui.chartMonthKey && series.some(s => s.key === ui.chartMonthKey))
-    ? ui.chartMonthKey
-    : series[series.length - 1].key;
+    ? ui.chartMonthKey : series[series.length - 1].key;
   ui.chartMonthKey = selKey;
 
   const svg = document.getElementById('chartSvg');
-  const W = 360, H = 220;
-  const padL = 8, padR = 8, padT = 16, padB = 34;
-  const plotW = W - padL - padR;
-  const plotH = H - padT - padB;
-
-  const maxVal = Math.max(avg, ...series.map(s => s.value), 1);
+  const W = 360, H = 220, padL = 8, padR = 8, padT = 16, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const maxVal = Math.max(avgPaid, avgPlan, ...series.map(s => s.paid + s.unpaid), 1);
   const scaleY = v => padT + plotH - (v / maxVal) * plotH;
+  const barGap = 4, barW = (plotW - barGap * (n-1)) / n;
 
-  const barGap = 4;
-  const barW = (plotW - barGap * (n - 1)) / n;
+  let out = `<defs><pattern id="hatchUnpaid" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="6" height="6" fill="var(--hatch-bg)"/>
+    <line x1="0" y1="0" x2="0" y2="6" stroke="var(--hatch-line)" stroke-width="1.2" stroke-dasharray="2 2" opacity="0.85"/>
+  </pattern></defs>`;
 
-  let svgContent = '';
-
-  const gridSteps = 4;
-  for (let i = 0; i <= gridSteps; i++) {
-    const v = (maxVal / gridSteps) * i;
-    const y = scaleY(v);
-    svgContent += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-width="1" stroke-dasharray="${i === 0 ? '0' : '2 3'}"/>`;
+  for (let i = 0; i <= 4; i++) {
+    const y = scaleY((maxVal/4)*i);
+    out += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--border)" stroke-width="1" stroke-dasharray="${i===0?'0':'2 3'}"/>`;
   }
-
   series.forEach((s, i) => {
     const x = padL + i * (barW + barGap);
-    const y = scaleY(s.value);
-    const h = (padT + plotH) - y;
     const isSel = s.key === selKey;
-    const fill = isSel ? 'var(--accent)' : 'rgba(198, 93, 93, 0.55)';
-    if (s.value > 0) {
-      svgContent += `<rect x="${x}" y="${y}" width="${barW}" height="${Math.max(h, 1)}" rx="3" fill="${fill}"><title>${monthLabel(s.key)}: ${fmt(s.value)}</title></rect>`;
-    } else {
-      svgContent += `<rect x="${x}" y="${padT + plotH - 2}" width="${barW}" height="2" rx="1" fill="var(--border)"><title>${monthLabel(s.key)}: 0 ₽</title></rect>`;
+    const total = s.paid + s.unpaid;
+    if (s.paid > 0) {
+      const yP = scaleY(s.paid), hP = (padT + plotH) - yP;
+      const fill = isSel ? 'var(--accent)' : 'rgba(198,93,93,0.55)';
+      out += `<rect x="${x}" y="${yP}" width="${barW}" height="${Math.max(hP,1)}" rx="3" fill="${fill}"><title>${monthLabel(s.key)} · оплачено ${fmt(s.paid)}</title></rect>`;
     }
-    const showLabel = n <= 12 || i % 2 === 0 || i === n - 1;
-    if (showLabel) {
-      svgContent += `<text x="${x + barW / 2}" y="${H - 12}" text-anchor="middle" font-size="9" fill="var(--muted)" font-weight="600">${monthShort(s.key)}</text>`;
-      if (i === 0 || i === n - 1 || monthShort(s.key) === 'янв') {
-        svgContent += `<text x="${x + barW / 2}" y="${H - 3}" text-anchor="middle" font-size="8" fill="var(--muted)">${s.key.slice(2,4)}</text>`;
+    if (s.unpaid > 0) {
+      const yTop = scaleY(total), yPaidTop = scaleY(s.paid);
+      out += `<rect x="${x}" y="${yTop}" width="${barW}" height="${Math.max(yPaidTop - yTop,1)}" rx="3" fill="url(#hatchUnpaid)" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3 2" opacity="${isSel?1:0.85}"><title>${monthLabel(s.key)} · не оплачено ${fmt(s.unpaid)}</title></rect>`;
+    }
+    if (total === 0) {
+      out += `<rect x="${x}" y="${padT+plotH-2}" width="${barW}" height="2" rx="1" fill="var(--border)"/>`;
+    }
+    const show = n <= 12 || i % 2 === 0 || i === n-1;
+    if (show) {
+      out += `<text x="${x + barW/2}" y="${H-12}" text-anchor="middle" font-size="9" fill="var(--muted)" font-weight="600">${monthShort(s.key)}</text>`;
+      if (i === 0 || i === n-1 || monthShort(s.key) === 'янв') {
+        out += `<text x="${x + barW/2}" y="${H-3}" text-anchor="middle" font-size="8" fill="var(--muted)">${s.key.slice(2,4)}</text>`;
       }
     }
-    svgContent += `<rect x="${x}" y="${padT}" width="${barW}" height="${plotH}" fill="transparent" data-key="${s.key}" style="cursor:pointer"/>`;
+    out += `<rect x="${x}" y="${padT}" width="${barW}" height="${plotH}" fill="transparent" data-key="${s.key}" style="cursor:pointer"/>`;
   });
-
-  if (avg > 0) {
-    const y = scaleY(avg);
-    svgContent += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
-    svgContent += `<text x="${W - padR}" y="${y - 4}" text-anchor="end" font-size="9" fill="var(--muted)" font-weight="700">ср. ${Math.round(avg)} ₽</text>`;
+  if (avgPaid > 0) {
+    const y = scaleY(avgPaid);
+    out += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    out += `<text x="${W-padR}" y="${y-4}" text-anchor="end" font-size="9" fill="var(--muted)" font-weight="700">ср. ${Math.round(avgPaid)} ₽</text>`;
   }
-
-  svg.innerHTML = svgContent;
-
+  if (avgPlan > 0 && Math.abs(avgPlan - avgPaid) > 1) {
+    const y = scaleY(avgPlan);
+    out += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--yellow)" stroke-width="1.2" stroke-dasharray="2 4" opacity="0.9"/>`;
+    out += `<text x="${W-padR}" y="${y+10}" text-anchor="end" font-size="9" fill="var(--yellow)" font-weight="700">план ${Math.round(avgPlan)} ₽</text>`;
+  }
+  svg.innerHTML = out;
   svg.querySelectorAll('rect[data-key]').forEach(r => {
-    r.addEventListener('click', () => {
-      ui.chartMonthKey = r.getAttribute('data-key');
-      renderChart();
-    });
+    r.addEventListener('click', () => { ui.chartMonthKey = r.getAttribute('data-key'); renderChart(); });
   });
 
   document.getElementById('chartMonthTitle').textContent = 'Категории · ' + monthLabel(selKey);
   const barsBox = document.getElementById('chartCatBars');
-  const breakdown = getCategoryBreakdown(selKey);
-  if (breakdown.length === 0) {
-    barsBox.innerHTML = '<li class="empty">За этот месяц оплат нет</li>';
-  } else {
-    const total = breakdown.reduce((s, x) => s + x[1], 0);
-    barsBox.innerHTML = breakdown.map(([cat, val]) => {
-      const pct = total ? Math.round((val / total) * 100) : 0;
+  const bd = getCategoryBreakdown(selKey);
+  if (bd.length === 0) { barsBox.innerHTML = '<li class="empty">За этот месяц ничего нет</li>'; }
+  else {
+    const tt = bd.reduce((s,r)=>s+r.total,0);
+    barsBox.innerHTML = bd.map(r => {
+      const pPct = tt ? (r.paid/tt)*100 : 0;
+      const uPct = tt ? (r.unpaid/tt)*100 : 0;
+      const meta = [];
+      if (r.paid > 0) meta.push(`<span style="color:var(--green);font-weight:700;">${fmt(r.paid)}</span>`);
+      if (r.unpaid > 0) meta.push(`<span style="color:var(--accent);font-weight:700;">${fmt(r.unpaid)} не оплачено</span>`);
       return `<li>
-        <div class="line"><span class="name">${escapeHtml(cat)}</span><span class="val">${fmt(val)} · ${pct}%</span></div>
-        <div class="bar"><span style="width:${pct}%"></span></div>
+        <div class="line"><span class="name">${escapeHtml(r.category)}</span><span class="val">${meta.join(' · ')}</span></div>
+        <div class="bar">
+          ${r.paid>0?`<span class="bar-paid" style="width:${pPct}%"></span>`:''}
+          ${r.unpaid>0?`<span class="bar-unpaid" style="width:${uPct}%"></span>`:''}
+        </div>
       </li>`;
     }).join('');
   }
+
+  renderYearStats();
+}
+function renderYearStats() {
+  const year = new Date().getFullYear();
+  const map = new Map();
+  state.expenses.forEach(e => {
+    if (e.type === 'income') return;
+    const y = (e.paid ? (e.paidAt || e.date) : e.date).slice(0,4);
+    if (y !== String(year)) return;
+    map.set(e.category, (map.get(e.category) || 0) + e.amount);
+  });
+  const list = [...map.entries()].sort((a,b) => b[1] - a[1]);
+  const box = document.getElementById('yearStats');
+  if (list.length === 0) { box.innerHTML = '<li class="muted">Нет данных за год</li>'; return; }
+  const total = list.reduce((s,x)=>s+x[1],0);
+  box.innerHTML = list.map(([c,v]) => {
+    const pct = total ? Math.round((v/total)*100) : 0;
+    return `<li><span class="cat">${escapeHtml(c)}</span><span class="amt">${fmt(v)} · ${pct}%</span></li>`;
+  }).join('');
 }
 
 /* ---------- Действия ---------- */
 function markPaid(id) {
   const e = state.expenses.find(x => x.id === id);
   if (!e) return;
+  haptic();
   if (e.recurring) {
-    const nextDateISO = addMonthClamped(e.date, 1);
-    state.expenses.push({ ...e, id: uid(), date: nextDateISO, paid: false, paidAt: undefined });
+    const next = addMonthClamped(e.date, 1);
+    state.expenses.push({ ...e, id: uid(), date: next, paid: false, paidAt: undefined });
     e.paid = true; e.paidAt = todayISO();
-    alert(`Расход "${e.name}" оплачен. Следующий платёж добавлен на ${formatDate(nextDateISO)}`);
+    showToast(`"${e.name}" оплачен. Следующий: ${formatDate(next)}`);
   } else {
     e.paid = true; e.paidAt = todayISO();
-    alert(`Расход "${e.name}" оплачен.`);
+    showToast(`"${e.name}" оплачен`);
   }
   save(); renderAll();
   if (document.getElementById('tab-chart').classList.contains('active')) renderChart();
@@ -1010,98 +1677,276 @@ function markPaid(id) {
 function markUnpaid(id) {
   const e = state.expenses.find(x => x.id === id);
   if (!e) return;
+  haptic();
   e.paid = false; delete e.paidAt;
   save(); renderAll();
   if (document.getElementById('tab-chart').classList.contains('active')) renderChart();
 }
-function openExpenseModal(id) {
+function openExpenseModal(id, typeOverride) {
   const modal = document.getElementById('expenseModal');
-  document.getElementById('expenseModalTitle').textContent = id ? 'Изменить расход' : 'Добавить расход';
   document.getElementById('expenseId').value = id || '';
   const select = document.getElementById('expenseCategory');
   select.innerHTML = state.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+  let type = typeOverride || 'expense';
   if (id) {
     const e = state.expenses.find(x => x.id === id);
+    if (e) type = e.type === 'income' ? 'income' : 'expense';
+  }
+  setTypeToggle(type);
+
+  if (id) {
+    const e = state.expenses.find(x => x.id === id);
+    document.getElementById('expenseModalTitle').textContent = 'Изменить';
     document.getElementById('expenseName').value = e.name;
     document.getElementById('expenseAmount').value = e.amount;
     document.getElementById('expenseDate').value = e.date;
     select.value = state.categories.includes(e.category) ? e.category : (state.categories[0] || '');
     document.getElementById('expenseRecurring').checked = !!e.recurring;
   } else {
+    document.getElementById('expenseModalTitle').textContent = type === 'income' ? 'Добавить доход' : 'Добавить расход';
     document.getElementById('expenseName').value = '';
     document.getElementById('expenseAmount').value = '';
-    const [y, m] = ui.monthKey.split('-').map(Number);
-    document.getElementById('expenseDate').value = toISO(new Date(y, m - 1, 1));
+    const [y,m] = ui.monthKey.split('-').map(Number);
+    document.getElementById('expenseDate').value = toISO(new Date(y, m-1, 1));
     select.value = state.categories[0] || '';
     document.getElementById('expenseRecurring').checked = false;
   }
   modal.classList.add('open');
 }
+function setTypeToggle(type) {
+  document.querySelectorAll('#typeToggle button').forEach(b => {
+    b.classList.toggle('active', b.dataset.type === type);
+    b.classList.toggle('expense', type === 'expense' && b.dataset.type === 'expense');
+    b.classList.toggle('income', type === 'income' && b.dataset.type === 'income');
+  });
+  document.getElementById('recurringRow').style.display = type === 'income' ? 'none' : '';
+  document.getElementById('expenseCategory').parentElement.style.display = type === 'income' ? 'none' : '';
+}
 function saveExpense() {
   const id = document.getElementById('expenseId').value;
+  const typeBtn = document.querySelector('#typeToggle button.active');
+  const type = typeBtn?.dataset.type === 'income' ? 'income' : 'expense';
   const name = document.getElementById('expenseName').value.trim();
   const amount = Number(document.getElementById('expenseAmount').value);
   const date = document.getElementById('expenseDate').value;
-  const category = document.getElementById('expenseCategory').value;
+  const category = type === 'income' ? 'Доход' : document.getElementById('expenseCategory').value;
   const recurring = document.getElementById('expenseRecurring').checked;
-  if (!name || !(amount > 0) || !date) { alert('Заполни все поля'); return; }
+  if (!name || !(amount > 0) || !date) { showToast('Заполни все поля'); return; }
   if (id) {
     const e = state.expenses.find(x => x.id === id);
-    Object.assign(e, { name, amount, date, category, recurring });
+    Object.assign(e, { name, amount, date, category, recurring, type });
   } else {
-    state.expenses.push({ id: uid(), name, amount, date, category, recurring, paid: false });
+    state.expenses.push({ id: uid(), name, amount, date, category, recurring, paid: type === 'income' ? true : false, paidAt: type === 'income' ? date : undefined, type });
   }
   save(); closeModal('expenseModal'); renderAll();
   if (document.getElementById('tab-chart').classList.contains('active')) renderChart();
 }
-function deleteExpense(id) {
-  if (!confirm('Удалить этот расход?')) return;
-  state.expenses = state.expenses.filter(e => e.id !== id);
+async function removeExpense(id) {
+  const e = state.expenses.find(x => x.id === id);
+  if (!e) return;
+  haptic();
+  state.expenses = state.expenses.filter(x => x.id !== id);
+  // В архив
+  const archived = { ...e, deletedAt: todayISO() };
+  state.archive.push(archived);
   save(); renderAll();
   if (document.getElementById('tab-chart').classList.contains('active')) renderChart();
+  showToast('Удалено', 'Отменить', () => {
+    // Возврат из архива
+    const idx = state.archive.findIndex(x => x.id === id && x.deletedAt === archived.deletedAt);
+    if (idx !== -1) state.archive.splice(idx, 1);
+    state.expenses.push(e);
+    save(); renderAll();
+    if (document.getElementById('tab-chart').classList.contains('active')) renderChart();
+    showToast('Восстановлено');
+  }, 5000);
 }
 
-/* ---------- Экспорт / импорт ---------- */
+/* ---------- Архив ---------- */
+function shiftArchiveMonth(delta) {
+  ui.archiveMonth = addMonthsKey(ui.archiveMonth, delta);
+  renderArchive();
+}
+function goArchiveToday() {
+  ui.archiveMonth = currentMonthKey();
+  renderArchive();
+}
+function renderArchive() {
+  document.getElementById('archiveMonthLabel').textContent = monthLabel(ui.archiveMonth);
+  document.getElementById('archiveTodayBtn').hidden = (ui.archiveMonth === currentMonthKey());
+  const list = state.archive
+    .filter(a => monthKey(a.deletedAt || a.date) === ui.archiveMonth)
+    .sort((a,b) => parseISODate(b.deletedAt || b.date) - parseISODate(a.deletedAt || a.date));
+  const total = list.reduce((s,a)=>s+a.amount,0);
+  document.getElementById('archiveTotal').textContent = fmt(total);
+  document.getElementById('archiveCount').textContent = String(list.length);
+  const box = document.getElementById('archiveList');
+  box.innerHTML = '';
+  if (list.length === 0) {
+    box.innerHTML = `<div class="empty-state"><p>За этот месяц ничего не удалялось</p></div>`;
+    return;
+  }
+  list.forEach(a => {
+    const li = document.createElement('li');
+    li.className = 'archive-item';
+    li.innerHTML = `
+      <div class="head"><span class="name">${escapeHtml(a.name)}</span><span class="amt">${fmt(a.amount)}</span></div>
+      <div class="meta">${escapeHtml(a.category)} · срок ${formatDate(a.date)} · удалено ${formatDate(a.deletedAt || a.date)}</div>
+      <div class="actions">
+        <button class="ghost">Восстановить</button>
+        <button class="danger">Удалить навсегда</button>
+      </div>`;
+    const [bR, bD] = li.querySelectorAll('button');
+    bR.addEventListener('click', () => restoreFromArchive(a));
+    bD.addEventListener('click', () => purgeArchive(a));
+    box.appendChild(li);
+  });
+}
+function restoreFromArchive(a) {
+  const idx = state.archive.indexOf(a);
+  if (idx === -1) return;
+  state.archive.splice(idx, 1);
+  const { deletedAt, ...rest } = a;
+  state.expenses.push(rest);
+  save(); renderArchive(); renderAll();
+  showToast('Восстановлено');
+}
+async function purgeArchive(a) {
+  const ok = await showConfirm('Удалить навсегда?', 'Восстановить будет невозможно.', 'Удалить', 'Отмена');
+  if (!ok) return;
+  const idx = state.archive.indexOf(a);
+  if (idx !== -1) state.archive.splice(idx, 1);
+  save(); renderArchive();
+  showToast('Удалено окончательно');
+}
+
+/* ---------- Настройки: бюджеты ---------- */
+function renderSettings() {
+  document.getElementById('budgetTotalInput').value = state.budgets.total || '';
+  renderBudgetCatsList();
+  renderTemplatesList();
+}
+function renderBudgetCatsList() {
+  const list = document.getElementById('budgetCatsList');
+  list.innerHTML = '';
+  const cats = state.budgets.categories || {};
+  Object.entries(cats).forEach(([cat, lim]) => {
+    const li = document.createElement('li');
+    li.className = 'category-item';
+    li.innerHTML = `<span>${escapeHtml(cat)} · ${fmt(lim)}</span><button style="color:var(--red);font-size:13px;padding:6px 12px;">Удалить</button>`;
+    li.querySelector('button').addEventListener('click', () => {
+      delete state.budgets.categories[cat];
+      save(); renderBudgetCatsList(); renderTotals();
+    });
+    list.appendChild(li);
+  });
+}
+function addCategoryBudget() {
+  const cat = document.getElementById('budgetCatSelect').value;
+  const amt = Number(document.getElementById('budgetCatAmount').value);
+  if (!cat || !(amt > 0)) { showToast('Выбери категорию и сумму'); return; }
+  state.budgets.categories[cat] = amt;
+  save(); renderBudgetCatsList();
+  document.getElementById('budgetCatAmount').value = '';
+}
+function saveBudgets() {
+  const total = Number(document.getElementById('budgetTotalInput').value) || 0;
+  state.budgets.total = total;
+  save(); renderTotals();
+  showToast('Бюджет сохранён');
+}
+function renderTemplatesList() {
+  const box = document.getElementById('templatesList');
+  box.innerHTML = '';
+  if (state.templates.length === 0) {
+    box.innerHTML = '<p class="muted" style="font-size:13px;">Шаблонов пока нет</p>';
+    return;
+  }
+  state.templates.forEach((t, i) => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);';
+    row.innerHTML = `<span><strong>${escapeHtml(t.name)}</strong> · ${fmt(t.amount)} · ${escapeHtml(t.category)}</span>
+      <button style="color:var(--red);font-size:13px;padding:6px 12px;">Удалить</button>`;
+    row.querySelector('button').addEventListener('click', () => {
+      state.templates.splice(i, 1); save(); renderTemplatesList(); renderTemplatesRow();
+    });
+    box.appendChild(row);
+  });
+}
+function addTemplate() {
+  const name = document.getElementById('templateName').value.trim();
+  const amount = Number(document.getElementById('templateAmount').value);
+  const category = document.getElementById('templateCategory').value;
+  if (!name || !(amount > 0)) { showToast('Заполни название и сумму'); return; }
+  state.templates.push({ name, amount, category });
+  save();
+  document.getElementById('templateName').value = '';
+  document.getElementById('templateAmount').value = '';
+  renderTemplatesList(); renderTemplatesRow();
+  showToast('Шаблон добавлен');
+}
+function renderTemplatesRow() {
+  const row = document.getElementById('templatesRow');
+  row.innerHTML = '';
+  if (state.templates.length === 0) { row.style.display = 'none'; return; }
+  row.style.display = 'flex';
+  state.templates.forEach(t => {
+    const b = document.createElement('button');
+    b.className = 'template-chip';
+    b.textContent = '+ ' + t.name;
+    b.addEventListener('click', () => {
+      state.expenses.push({ id: uid(), name: t.name, amount: t.amount, date: todayISO(), category: t.category, recurring: false, paid: false, type: 'expense' });
+      save(); renderAll();
+      showToast(`Добавлено: ${t.name}`);
+    });
+    row.appendChild(b);
+  });
+}
+
+/* ---------- Экспорт/импорт ---------- */
 function download(filename, content, type) {
   const blob = new Blob([content], { type });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  a.click();
+  a.download = filename; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function exportData() { download(`expenses-${todayISO()}.json`, JSON.stringify(state, null, 2), 'application/json'); }
 function exportCSV() {
-  const rows = [['id','name','amount','date','category','recurring','paid','paidAt']];
-  state.expenses.forEach(e => rows.push([e.id, e.name, e.amount, e.date, e.category, e.recurring ? 'yes' : 'no', e.paid ? 'yes' : 'no', e.paidAt || '']));
+  const rows = [['id','name','amount','date','category','type','recurring','paid','paidAt']];
+  state.expenses.forEach(e => rows.push([e.id, e.name, e.amount, e.date, e.category, e.type || 'expense', e.recurring?'yes':'no', e.paid?'yes':'no', e.paidAt||'']));
   const csv = rows.map(r => r.map(v => {
     const s = String(v ?? '');
-    return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    return /[",\n;]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
   }).join(';')).join('\r\n');
   download(`expenses-${todayISO()}.csv`, '\uFEFF' + csv, 'text/csv;charset=utf-8');
 }
-function importData(e) {
+async function importData(e) {
   const file = e.target.files[0]; if (!file) return;
   const reader = new FileReader();
-  reader.onload = ev => {
+  reader.onload = async ev => {
     try {
       const d = JSON.parse(ev.target.result);
-      if (!d || !Array.isArray(d.expenses)) throw new Error('bad format');
+      if (!d || !Array.isArray(d.expenses)) throw new Error();
       if (!d.categories) d.categories = [...DEFAULT_CATEGORIES];
-      const merge = confirm('Объединить с текущими данными?\n\nOK — объединить\nОтмена — заменить всё');
+      if (!Array.isArray(d.archive)) d.archive = [];
+      if (!d.budgets) d.budgets = { total: 0, categories: {} };
+      if (!Array.isArray(d.templates)) d.templates = [];
+      const merge = await showConfirm('Импорт', 'OK — объединить с текущими. Отмена — заменить.', 'Объединить', 'Заменить');
       if (merge) {
-        const byId = new Set(state.expenses.map(x => x.id));
-        const byKey = new Set(state.expenses.map(x => `${x.name}|${x.date}|${x.amount}`));
+        const ids = new Set(state.expenses.map(x=>x.id));
+        const keys = new Set(state.expenses.map(x=>`${x.name}|${x.date}|${x.amount}`));
         d.expenses.forEach(x => {
           const k = `${x.name}|${x.date}|${x.amount}`;
-          if (!byId.has(x.id) && !byKey.has(k)) { state.expenses.push(x); byId.add(x.id); byKey.add(k); }
+          if (!ids.has(x.id) && !keys.has(k)) { state.expenses.push(x); ids.add(x.id); keys.add(k); }
         });
         d.categories.forEach(c => { if (!state.categories.includes(c)) state.categories.push(c); });
       } else { state = d; }
       save(); renderAll();
       if (document.getElementById('tab-chart').classList.contains('active')) renderChart();
-      alert('Импорт завершён');
-    } catch { alert('Не удалось прочитать файл'); }
+      showToast('Импорт завершён');
+    } catch { showToast('Не удалось прочитать файл'); }
   };
   reader.readAsText(file);
   e.target.value = '';
@@ -1113,6 +1958,7 @@ function renderAll() {
   try {
     renderMonthBar();
     renderMonthYearFilters();
+    renderTemplatesRow();
     renderNotice();
     renderCategories();
     renderTotals();
@@ -1132,10 +1978,10 @@ function setupPWA() {
       background_color: '#FDFBF7', theme_color: '#FDFBF7',
       icons: [{ src: icon, sizes: '192x192', type: 'image/svg+xml' }]
     };
-    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-    document.getElementById('manifestLink').href = URL.createObjectURL(manifestBlob);
+    const mb = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    document.getElementById('manifestLink').href = URL.createObjectURL(mb);
     const swCode = `
-      const CACHE = 'expenses-v4';
+      const CACHE = 'expenses-v7';
       self.addEventListener('install', e => self.skipWaiting());
       self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
       self.addEventListener('fetch', e => {
@@ -1148,7 +1994,7 @@ function setupPWA() {
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
     }
-  } catch (e) { console.warn('PWA не инициализировался:', e); }
+  } catch (e) { console.warn('PWA:', e); }
 }
 
 /* ---------- Инициализация ---------- */
@@ -1156,31 +2002,41 @@ document.querySelectorAll('.modal-bg').forEach(m => {
   m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
 });
 document.getElementById('categoryFilter').addEventListener('change', e => {
-  ui.categoryFilter = e.target.value;
-  renderTotals(); renderActiveGrouped(); renderPaidList();
+  ui.categoryFilter = e.target.value; renderTotals(); renderActiveGrouped(); renderPaidList();
 });
 document.getElementById('monthFilter').addEventListener('change', e => {
-  ui.monthFilter = e.target.value;
-  renderMonthBar();
-  renderTotals(); renderActiveGrouped(); renderPaidList();
+  ui.monthFilter = e.target.value; renderMonthBar(); renderTotals(); renderActiveGrouped(); renderPaidList();
 });
 document.getElementById('yearFilter').addEventListener('change', e => {
-  ui.yearFilter = e.target.value;
-  renderMonthBar();
-  renderTotals(); renderActiveGrouped(); renderPaidList();
+  ui.yearFilter = e.target.value; renderMonthBar(); renderTotals(); renderActiveGrouped(); renderPaidList();
+});
+document.getElementById('searchInput').addEventListener('input', e => {
+  ui.search = e.target.value; renderActiveGrouped();
+});
+document.getElementById('searchPaid').addEventListener('input', e => {
+  ui.searchPaid = e.target.value; renderPaidList();
 });
 document.getElementById('periodSwitch').addEventListener('click', e => {
-  const btn = e.target.closest('button[data-n]');
-  if (!btn) return;
+  const btn = e.target.closest('button[data-n]'); if (!btn) return;
   ui.chartPeriod = Number(btn.dataset.n);
   document.querySelectorAll('#periodSwitch button').forEach(b => b.classList.toggle('active', b === btn));
   renderChart();
 });
+document.getElementById('themeSwitch').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-theme]'); if (!btn) return;
+  setTheme(btn.dataset.theme);
+});
+document.getElementById('typeToggle').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-type]'); if (!btn) return;
+  setTypeToggle(btn.dataset.type);
+});
 
+applyTheme();
 setupPWA();
 renderAll();
-
+renderTemplatesRow();
 if (getSyncSettings()) loadFromCloud({ silent: false });
+checkDailyNotify();
 </script>
 </body>
 </html>
