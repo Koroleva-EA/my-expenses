@@ -68,9 +68,7 @@
   .filters-row .filter-select { flex: 1; min-width: 0; padding: 8px 8px; font-size: 12px; }
 
   /* Поиск */
-  .search-row {
-    display: flex; gap: 8px; margin-bottom: 12px;
-  }
+  .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
   .search-row input { flex: 1; }
 
   /* Шаблоны */
@@ -131,9 +129,7 @@
   .budget-box .bar > span.warn { background: var(--yellow); }
   .budget-box .bar > span.over { background: var(--red); }
 
-  .group-toggle {
-    display: flex; gap: 6px; margin-bottom: 12px;
-  }
+  .group-toggle { display: flex; gap: 6px; margin-bottom: 12px; }
   .group-toggle button {
     flex: 1; padding: 8px 0; font-size: 13px; font-weight: 600;
     background: var(--card2); border: 1px solid var(--border); color: var(--text);
@@ -228,7 +224,7 @@
   @keyframes toastOut { from { transform: translateY(0); opacity: 1; } to { transform: translateY(20px); opacity: 0; } }
   .toast.closing { animation: toastOut 0.2s ease-in forwards; }
 
-  /* Confirm-модалка */
+  /* Confirm */
   .confirm-bg {
     position: fixed; inset: 0; background: var(--overlay); backdrop-filter: blur(2px);
     z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px;
@@ -262,8 +258,7 @@
   .form-row { margin-bottom: 16px; }
   .form-row label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px; font-weight: 500;}
   .form-row input, .form-row select {
-    width: 100%; max-width: 100%; min-width: 0;
-    background: var(--card);
+    width: 100%; max-width: 100%; min-width: 0; background: var(--card);
   }
   .form-row input[type="date"] {
     -webkit-appearance: none; appearance: none;
@@ -274,15 +269,6 @@
   .form-row.checkbox label { margin: 0; cursor: pointer; font-size: 15px; color: var(--text);}
   .modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; }
   .modal-actions button { flex: 1; }
-
-  .type-toggle { display: flex; gap: 6px; margin-bottom: 16px; }
-  .type-toggle button {
-    flex: 1; padding: 10px 0; font-size: 14px; font-weight: 700;
-    background: var(--card2); border: 1px solid var(--border); color: var(--text);
-    border-radius: 10px;
-  }
-  .type-toggle button.active.expense { background: rgba(198,93,93,0.15); color: var(--accent); border-color: rgba(198,93,93,0.4); }
-  .type-toggle button.active.income { background: rgba(91,140,90,0.15); color: var(--green); border-color: rgba(91,140,90,0.4); }
 
   .badge { display: inline-block; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: var(--card2); color: var(--muted); font-weight: 600;}
   .badge.green { background: rgba(91, 140, 90, 0.3); color: var(--green); }
@@ -318,8 +304,7 @@
   .category-list { list-style: none; margin-bottom: 16px; }
   .category-item {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 12px 0; border-bottom: 1px solid var(--border);
-    font-size: 16px;
+    padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 16px;
   }
   .category-item:last-child { border-bottom: none; }
   .cat-actions { display: flex; gap: 8px; }
@@ -328,10 +313,7 @@
   .sync-btns { display: flex; gap: 8px; }
   .sync-btns button { flex: 1; }
 
-  .theme-toggle-row {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 12px; padding: 4px 0;
-  }
+  .theme-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; }
   .theme-toggle-row .theme-name { font-size: 16px; font-weight: 600; }
   .theme-toggle-row .theme-hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
   .theme-switch {
@@ -395,7 +377,6 @@
 
   .month-pick-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
 
-  /* Пустые состояния */
   .empty-state {
     display: flex; flex-direction: column; align-items: center; gap: 12px;
     padding: 32px 16px; text-align: center; color: var(--muted);
@@ -403,14 +384,6 @@
   .empty-state svg { width: 64px; height: 64px; opacity: 0.5; }
   .empty-state p { font-size: 15px; }
 
-  /* Скелетоны */
-  .skeleton {
-    background: var(--card2); border-radius: 16px; height: 140px;
-    animation: pulse 1.4s ease-in-out infinite; margin-bottom: 12px;
-  }
-  @keyframes pulse { 0%,100% { opacity: 0.5; } 50% { opacity: 1; } }
-
-  /* Архив */
   .archive-list { list-style: none; }
   .archive-item {
     background: var(--card); border: 1px solid var(--border); border-radius: 14px;
@@ -424,12 +397,25 @@
   .archive-item .actions { display: flex; gap: 8px; }
   .archive-item .actions button { flex: 1; padding: 8px; font-size: 13px; border-radius: 8px; }
 
-  /* Статистика года */
   .year-stats { list-style: none; }
   .year-stats li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
   .year-stats li:last-child { border-bottom: none; }
   .year-stats .cat { font-weight: 600; }
   .year-stats .amt { color: var(--muted); font-weight: 700; }
+
+  /* NEW: Вкладка Платежи */
+  .sub-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 16px; margin-bottom: 12px; box-shadow: 0 4px 12px var(--shadow-card);
+    position: relative;
+  }
+  .sub-card .head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .sub-card .head h3 { font-size: 18px; font-weight: 700; margin: 0; }
+  .sub-card .head .amt { font-size: 18px; font-weight: 700; color: var(--text); }
+  .sub-card .meta { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .sub-card .actions { display: flex; gap: 8px; }
+  .sub-card .actions button { flex: 1; padding: 10px; font-size: 13px; border-radius: 8px; }
+  .sub-paused { opacity: 0.6; }
 </style>
 </head>
 <body>
@@ -483,7 +469,6 @@
   </div>
 
   <div id="budgetBox"></div>
-
   <div id="notice"></div>
 
   <div class="group-toggle">
@@ -492,6 +477,27 @@
   </div>
 
   <div id="cards-active"></div>
+</div>
+
+<!-- ===== ПЛАТЕЖИ (NEW) ===== -->
+<div id="tab-subscriptions" class="tab-content">
+  <h1>Платежи</h1>
+  <div class="sub">подписки и регулярные списания</div>
+
+  <div class="budget-box" style="padding:16px;">
+    <div class="head" style="margin-bottom:12px; flex-direction: column; align-items: flex-start; gap:4px;">
+      <span class="lbl" style="font-size:13px;">Нагрузка на бюджет</span>
+      <span class="val" style="font-size:28px; font-weight:800; color:var(--text);" id="subsTotalLoad">0 ₽ / мес</span>
+    </div>
+    <div style="display:flex; gap:16px; font-size:13px; color:var(--muted);">
+      <span>В год: <strong id="subsYearLoad" style="color:var(--text);">0 ₽</strong></span>
+      <span>Активных: <strong id="subsActiveCount" style="color:var(--text);">0</strong></span>
+    </div>
+  </div>
+
+  <button class="primary" style="width:100%; padding:16px; font-size:16px; margin-bottom:24px; border-radius:16px;" onclick="openSubModal()">+ Добавить платёж</button>
+
+  <div id="subsList"></div>
 </div>
 
 <!-- ===== ОПЛАЧЕНО ===== -->
@@ -599,6 +605,18 @@
     <p class="muted" style="margin-top:10px; font-size:12px;">Авто: светлая днём, тёмная после 19:00</p>
   </div>
 
+  <!-- ДОХОДЫ -->
+  <div class="card" style="margin-bottom: 16px;">
+    <h3 style="margin-bottom: 12px;">Доходы на текущий месяц</h3>
+    <p class="muted" style="margin-bottom:12px; font-size:13px;">Добавляйте сюда зарплату, подработки и прочие доходы. Они повлияют на остаток на главной.</p>
+    <div id="settingsIncomesList" style="margin-bottom:12px;"></div>
+    <div class="form-row" style="display:flex; gap:8px;">
+      <input type="text" id="incomeName" placeholder="Название" style="flex:2;">
+      <input type="number" id="incomeAmount" placeholder="Сумма" min="0" step="100" style="flex:1;">
+    </div>
+    <button class="ghost" onclick="addIncomeFromSettings()" style="width:100%;">+ Добавить доход</button>
+  </div>
+
   <div class="card" style="margin-bottom: 16px;">
     <h3 style="margin-bottom: 12px;">Бюджет на месяц</h3>
     <div class="form-row">
@@ -666,6 +684,10 @@
     <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
     Активные
   </div>
+  <div class="nav-item" onclick="switchTab('subscriptions', this)">
+    <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
+    Платежи
+  </div>
   <div class="nav-item" onclick="switchTab('paid', this)">
     <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
     Оплачено
@@ -685,7 +707,7 @@
 </div>
 
 <!-- FAB -->
-<button class="fab" id="fab" onclick="openExpenseModal()" aria-label="Добавить">+</button>
+<button class="fab" id="fab" onclick="handleFabClick()" aria-label="Добавить">+</button>
 
 <!-- Тосты -->
 <div class="toast-container" id="toastContainer"></div>
@@ -702,26 +724,50 @@
   </div>
 </div>
 
-<!-- Модалка расхода -->
+<!-- Модалка расхода (без выбора доход/расход) -->
 <div class="modal-bg" id="expenseModal">
   <div class="modal">
     <h3 id="expenseModalTitle">Добавить</h3>
     <input type="hidden" id="expenseId">
-    <div class="type-toggle" id="typeToggle">
-      <button class="active expense" data-type="expense">Расход</button>
-      <button data-type="income">Доход</button>
-    </div>
     <div class="form-row"><label>Название</label><input id="expenseName" placeholder="Например: Квартплата"></div>
     <div class="form-row"><label>Сумма, ₽</label><input type="number" id="expenseAmount" min="0" step="10" inputmode="decimal"></div>
     <div class="form-row"><label>Срок оплаты (дата)</label><input type="date" id="expenseDate"></div>
     <div class="form-row"><label>Категория</label><select id="expenseCategory"></select></div>
-    <div class="form-row checkbox" id="recurringRow">
+    <div class="form-row checkbox">
       <input type="checkbox" id="expenseRecurring">
       <label for="expenseRecurring">Ежемесячный платёж</label>
     </div>
     <div class="modal-actions">
       <button class="ghost" onclick="closeModal('expenseModal')">Отмена</button>
       <button class="primary" onclick="saveExpense()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка подписки -->
+<div class="modal-bg" id="subModal">
+  <div class="modal">
+    <h3 id="subModalTitle">Добавить подписку</h3>
+    <input type="hidden" id="subId">
+    <div class="form-row"><label>Название</label><input id="subName" placeholder="Например: Netflix"></div>
+    <div class="form-row"><label>Сумма, ₽</label><input type="number" id="subAmount" min="0" step="10" inputmode="decimal"></div>
+    <div class="form-row"><label>Периодичность</label>
+      <select id="subPeriod">
+        <option value="monthly">Каждый месяц</option>
+        <option value="yearly">Каждый год</option>
+        <option value="weekly">Каждую неделю</option>
+      </select>
+    </div>
+    <div class="form-row"><label>День списания (1-31)</label><input type="number" id="subDay" min="1" max="31" value="1"></div>
+    <div class="form-row"><label>Статус</label>
+      <select id="subStatus">
+        <option value="active">Активен</option>
+        <option value="paused">Приостановлен</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="ghost" onclick="closeModal('subModal')">Отмена</button>
+      <button class="primary" onclick="saveSub()">Сохранить</button>
     </div>
   </div>
 </div>
@@ -816,7 +862,8 @@ function defaultData() {
     expenses: [],
     archive: [],
     budgets: { total: 0, categories: {} },
-    templates: []
+    templates: [],
+    subscriptions: [] // NEW
   };
 }
 function load() {
@@ -829,6 +876,7 @@ function load() {
     if (!Array.isArray(p.archive)) p.archive = [];
     if (!p.budgets) p.budgets = { total: 0, categories: {} };
     if (!Array.isArray(p.templates)) p.templates = [];
+    if (!Array.isArray(p.subscriptions)) p.subscriptions = []; // NEW
     return p;
   } catch { return defaultData(); }
 }
@@ -965,9 +1013,19 @@ function switchTab(tabId, el) {
   if (el) el.classList.add('active');
   window.scrollTo(0, 0);
   if (tabId === 'active' || tabId === 'paid') renderAll();
+  if (tabId === 'subscriptions') renderSubs();
   if (tabId === 'chart') renderChart();
   if (tabId === 'archive') renderArchive();
   if (tabId === 'settings') renderSettings();
+}
+function handleFabClick() {
+  // Проверяем активную вкладку, чтобы FAB добавлял нужный тип
+  const activeTab = document.querySelector('.tab-content.active').id;
+  if (activeTab === 'tab-subscriptions') {
+    openSubModal();
+  } else {
+    openExpenseModal();
+  }
 }
 
 /* ---------- Категории ---------- */
@@ -1130,6 +1188,7 @@ async function loadFromCloud({ silent = false } = {}) {
       if (!Array.isArray(state.archive)) state.archive = [];
       if (!state.budgets) state.budgets = { total: 0, categories: {} };
       if (!Array.isArray(state.templates)) state.templates = [];
+      if (!Array.isArray(state.subscriptions)) state.subscriptions = [];
       save(false); renderAll();
       if (!silent) updateSyncStatus('Данные обновлены', 'var(--green)');
       return true;
@@ -1379,11 +1438,9 @@ function renderIncomeCard(e) {
     <div class="amount" style="color:var(--green);">+${fmt(e.amount)}</div>
     <span class="badge income">Доход</span>
     <div class="card-actions">
-      <button class="ghost">Изм.</button>
       <button class="danger">Удалить</button>
     </div>`;
-  const [bE, bD] = el.querySelectorAll('.card-actions button');
-  bE.addEventListener('click', () => openExpenseModal(e.id));
+  const [bD] = el.querySelectorAll('.card-actions button');
   bD.addEventListener('click', () => removeExpense(e.id));
   return el;
 }
@@ -1635,7 +1692,6 @@ function renderChart() {
       </li>`;
     }).join('');
   }
-
   renderYearStats();
 }
 function renderYearStats() {
@@ -1682,18 +1738,11 @@ function markUnpaid(id) {
   save(); renderAll();
   if (document.getElementById('tab-chart').classList.contains('active')) renderChart();
 }
-function openExpenseModal(id, typeOverride) {
+function openExpenseModal(id) {
   const modal = document.getElementById('expenseModal');
   document.getElementById('expenseId').value = id || '';
   const select = document.getElementById('expenseCategory');
   select.innerHTML = state.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-
-  let type = typeOverride || 'expense';
-  if (id) {
-    const e = state.expenses.find(x => x.id === id);
-    if (e) type = e.type === 'income' ? 'income' : 'expense';
-  }
-  setTypeToggle(type);
 
   if (id) {
     const e = state.expenses.find(x => x.id === id);
@@ -1704,7 +1753,7 @@ function openExpenseModal(id, typeOverride) {
     select.value = state.categories.includes(e.category) ? e.category : (state.categories[0] || '');
     document.getElementById('expenseRecurring').checked = !!e.recurring;
   } else {
-    document.getElementById('expenseModalTitle').textContent = type === 'income' ? 'Добавить доход' : 'Добавить расход';
+    document.getElementById('expenseModalTitle').textContent = 'Добавить расход';
     document.getElementById('expenseName').value = '';
     document.getElementById('expenseAmount').value = '';
     const [y,m] = ui.monthKey.split('-').map(Number);
@@ -1714,30 +1763,19 @@ function openExpenseModal(id, typeOverride) {
   }
   modal.classList.add('open');
 }
-function setTypeToggle(type) {
-  document.querySelectorAll('#typeToggle button').forEach(b => {
-    b.classList.toggle('active', b.dataset.type === type);
-    b.classList.toggle('expense', type === 'expense' && b.dataset.type === 'expense');
-    b.classList.toggle('income', type === 'income' && b.dataset.type === 'income');
-  });
-  document.getElementById('recurringRow').style.display = type === 'income' ? 'none' : '';
-  document.getElementById('expenseCategory').parentElement.style.display = type === 'income' ? 'none' : '';
-}
 function saveExpense() {
   const id = document.getElementById('expenseId').value;
-  const typeBtn = document.querySelector('#typeToggle button.active');
-  const type = typeBtn?.dataset.type === 'income' ? 'income' : 'expense';
   const name = document.getElementById('expenseName').value.trim();
   const amount = Number(document.getElementById('expenseAmount').value);
   const date = document.getElementById('expenseDate').value;
-  const category = type === 'income' ? 'Доход' : document.getElementById('expenseCategory').value;
+  const category = document.getElementById('expenseCategory').value;
   const recurring = document.getElementById('expenseRecurring').checked;
   if (!name || !(amount > 0) || !date) { showToast('Заполни все поля'); return; }
   if (id) {
     const e = state.expenses.find(x => x.id === id);
-    Object.assign(e, { name, amount, date, category, recurring, type });
+    Object.assign(e, { name, amount, date, category, recurring });
   } else {
-    state.expenses.push({ id: uid(), name, amount, date, category, recurring, paid: type === 'income' ? true : false, paidAt: type === 'income' ? date : undefined, type });
+    state.expenses.push({ id: uid(), name, amount, date, category, recurring, paid: false, type: 'expense' });
   }
   save(); closeModal('expenseModal'); renderAll();
   if (document.getElementById('tab-chart').classList.contains('active')) renderChart();
@@ -1747,13 +1785,11 @@ async function removeExpense(id) {
   if (!e) return;
   haptic();
   state.expenses = state.expenses.filter(x => x.id !== id);
-  // В архив
   const archived = { ...e, deletedAt: todayISO() };
   state.archive.push(archived);
   save(); renderAll();
   if (document.getElementById('tab-chart').classList.contains('active')) renderChart();
   showToast('Удалено', 'Отменить', () => {
-    // Возврат из архива
     const idx = state.archive.findIndex(x => x.id === id && x.deletedAt === archived.deletedAt);
     if (idx !== -1) state.archive.splice(idx, 1);
     state.expenses.push(e);
@@ -1761,6 +1797,134 @@ async function removeExpense(id) {
     if (document.getElementById('tab-chart').classList.contains('active')) renderChart();
     showToast('Восстановлено');
   }, 5000);
+}
+
+/* ---------- Доходы (через настройки) ---------- */
+function addIncomeFromSettings() {
+  const name = document.getElementById('incomeName').value.trim();
+  const amount = Number(document.getElementById('incomeAmount').value);
+  if (!name || !(amount > 0)) { showToast('Введите название и сумму'); return; }
+  const [y,m] = ui.monthKey.split('-').map(Number);
+  const date = toISO(new Date(y, m-1, 1));
+  state.expenses.push({ id: uid(), name, amount, date, category: 'Доход', recurring: false, paid: true, paidAt: date, type: 'income' });
+  save();
+  document.getElementById('incomeName').value = '';
+  document.getElementById('incomeAmount').value = '';
+  renderSettings();
+  renderAll();
+  showToast('Доход добавлен');
+}
+
+/* ---------- Подписки ---------- */
+function renderSubs() {
+  const box = document.getElementById('subsList');
+  box.innerHTML = '';
+  
+  const active = state.subscriptions.filter(s => s.status === 'active');
+  let monthlyLoad = 0;
+  active.forEach(s => {
+    if (s.period === 'monthly') monthlyLoad += s.amount;
+    else if (s.period === 'yearly') monthlyLoad += s.amount / 12;
+    else if (s.period === 'weekly') monthlyLoad += s.amount * 4.33;
+  });
+  document.getElementById('subsTotalLoad').textContent = fmt(monthlyLoad) + ' / мес';
+  document.getElementById('subsYearLoad').textContent = fmt(monthlyLoad * 12);
+  document.getElementById('subsActiveCount').textContent = active.length;
+
+  if (state.subscriptions.length === 0) {
+    box.innerHTML = `<div class="empty-state"><p>Пока пусто. Добавь первую подписку или платёж.</p></div>`;
+    return;
+  }
+
+  const sorted = [...state.subscriptions].sort((a,b) => {
+    if (a.status === 'active' && b.status !== 'active') return -1;
+    if (a.status !== 'active' && b.status === 'active') return 1;
+    return a.day - b.day;
+  });
+
+  sorted.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'sub-card' + (s.status !== 'active' ? ' sub-paused' : '');
+    
+    let periodText = 'каждый месяц';
+    if (s.period === 'yearly') periodText = 'каждый год';
+    if (s.period === 'weekly') periodText = 'каждую неделю';
+    
+    el.innerHTML = `
+      <div class="head">
+        <h3>${escapeHtml(s.name)}</h3>
+        <div class="amt">${fmt(s.amount)}</div>
+      </div>
+      <div class="meta">${periodText} · ${s.day}-го числа · ${s.status === 'active' ? 'активен' : 'приостановлен'}</div>
+      <div class="actions">
+        <button class="ghost">Изм.</button>
+        <button class="${s.status === 'active' ? 'ghost' : 'success'}" onclick="toggleSubStatus('${s.id}')">${s.status === 'active' ? 'Приостановить' : 'Возобновить'}</button>
+        <button class="danger" onclick="removeSub('${s.id}')">Удалить</button>
+      </div>
+    `;
+    el.querySelector('.ghost').addEventListener('click', () => openSubModal(s.id));
+    box.appendChild(el);
+  });
+}
+
+function openSubModal(id) {
+  const modal = document.getElementById('subModal');
+  document.getElementById('subId').value = id || '';
+  
+  if (id) {
+    const s = state.subscriptions.find(x => x.id === id);
+    document.getElementById('subModalTitle').textContent = 'Изменить подписку';
+    document.getElementById('subName').value = s.name;
+    document.getElementById('subAmount').value = s.amount;
+    document.getElementById('subPeriod').value = s.period;
+    document.getElementById('subDay').value = s.day;
+    document.getElementById('subStatus').value = s.status;
+  } else {
+    document.getElementById('subModalTitle').textContent = 'Добавить подписку';
+    document.getElementById('subName').value = '';
+    document.getElementById('subAmount').value = '';
+    document.getElementById('subPeriod').value = 'monthly';
+    document.getElementById('subDay').value = '1';
+    document.getElementById('subStatus').value = 'active';
+  }
+  modal.classList.add('open');
+}
+
+function saveSub() {
+  const id = document.getElementById('subId').value;
+  const name = document.getElementById('subName').value.trim();
+  const amount = Number(document.getElementById('subAmount').value);
+  const period = document.getElementById('subPeriod').value;
+  const day = Number(document.getElementById('subDay').value);
+  const status = document.getElementById('subStatus').value;
+  
+  if (!name || !(amount > 0) || !(day >= 1 && day <= 31)) { 
+    showToast('Заполни все поля корректно'); return; 
+  }
+  
+  if (id) {
+    const s = state.subscriptions.find(x => x.id === id);
+    Object.assign(s, { name, amount, period, day, status });
+  } else {
+    state.subscriptions.push({ id: uid(), name, amount, period, day, status });
+  }
+  save(); closeModal('subModal'); renderSubs();
+  showToast('Подписка сохранена');
+}
+
+function toggleSubStatus(id) {
+  const s = state.subscriptions.find(x => x.id === id);
+  if (!s) return;
+  s.status = s.status === 'active' ? 'paused' : 'active';
+  save(); renderSubs();
+}
+
+async function removeSub(id) {
+  const ok = await showConfirm('Удалить подписку?', 'Её не будет в списке нагрузок на бюджет.', 'Удалить', 'Отмена');
+  if (!ok) return;
+  state.subscriptions = state.subscriptions.filter(x => x.id !== id);
+  save(); renderSubs();
+  showToast('Подписка удалена');
 }
 
 /* ---------- Архив ---------- */
@@ -1821,11 +1985,29 @@ async function purgeArchive(a) {
   showToast('Удалено окончательно');
 }
 
-/* ---------- Настройки: бюджеты ---------- */
+/* ---------- Настройки ---------- */
 function renderSettings() {
   document.getElementById('budgetTotalInput').value = state.budgets.total || '';
   renderBudgetCatsList();
   renderTemplatesList();
+  renderSettingsIncomesList();
+}
+function renderSettingsIncomesList() {
+  const box = document.getElementById('settingsIncomesList');
+  box.innerHTML = '';
+  const inc = incomeListForMonth(ui.monthKey);
+  if (inc.length === 0) {
+    box.innerHTML = '<p class="muted" style="font-size:13px;">На этот месяц доходов нет</p>';
+    return;
+  }
+  inc.forEach(e => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);';
+    row.innerHTML = `<span><strong>${escapeHtml(e.name)}</strong> · ${fmt(e.amount)}</span>
+      <button style="color:var(--red);font-size:13px;padding:6px 12px;">Удалить</button>`;
+    row.querySelector('button').addEventListener('click', () => removeExpense(e.id));
+    box.appendChild(row);
+  });
 }
 function renderBudgetCatsList() {
   const list = document.getElementById('budgetCatsList');
@@ -1933,6 +2115,7 @@ async function importData(e) {
       if (!Array.isArray(d.archive)) d.archive = [];
       if (!d.budgets) d.budgets = { total: 0, categories: {} };
       if (!Array.isArray(d.templates)) d.templates = [];
+      if (!Array.isArray(d.subscriptions)) d.subscriptions = [];
       const merge = await showConfirm('Импорт', 'OK — объединить с текущими. Отмена — заменить.', 'Объединить', 'Заменить');
       if (merge) {
         const ids = new Set(state.expenses.map(x=>x.id));
@@ -1981,7 +2164,7 @@ function setupPWA() {
     const mb = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
     document.getElementById('manifestLink').href = URL.createObjectURL(mb);
     const swCode = `
-      const CACHE = 'expenses-v7';
+      const CACHE = 'expenses-v8';
       self.addEventListener('install', e => self.skipWaiting());
       self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
       self.addEventListener('fetch', e => {
@@ -2025,10 +2208,6 @@ document.getElementById('periodSwitch').addEventListener('click', e => {
 document.getElementById('themeSwitch').addEventListener('click', e => {
   const btn = e.target.closest('button[data-theme]'); if (!btn) return;
   setTheme(btn.dataset.theme);
-});
-document.getElementById('typeToggle').addEventListener('click', e => {
-  const btn = e.target.closest('button[data-type]'); if (!btn) return;
-  setTypeToggle(btn.dataset.type);
 });
 
 applyTheme();
